@@ -126,7 +126,7 @@ its directory name.
    `skills` and the full `interface` block.
 5. Add an entry to both marketplaces, in the shapes above.
 6. Update the layout tree and the install commands in `README.MD`.
-7. Run all three validators from Step 6 of `SKILL.md`.
+7. Run every validator in Step 6 of `SKILL.md`.
 
 ## Constraints that apply to the whole plugin tree
 

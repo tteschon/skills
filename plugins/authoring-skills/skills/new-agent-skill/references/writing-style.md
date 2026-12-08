@@ -41,6 +41,15 @@ Rules of thumb:
   that stopped being necessary once the boundaries moved.
 - **A negative clause is worth more than another positive example**, where one
   is genuinely needed. It is where the skill would otherwise misfire.
+- **Describe the user's goal, not the skill's mechanics.** The agent matches
+  the description against what the user asked for, and users describe the
+  need: "my boss wants a chart from this file", not "run the CSV analyzer".
+  Where the skill applies even when its domain goes unnamed, say so outright
+  - "even if they never mention Obsidian".
+- **Simple one-step requests may not load any skill.** Agents reach for a
+  skill when the task needs knowledge they lack. A description cannot make
+  "read this file" load a skill, so do not grow it trying; spend the words on
+  the multi-step and specialized phrasings instead.
 - **No colons in unquoted values.** ` - ` reads the same and cannot break the
   YAML parse.
 
@@ -51,6 +60,10 @@ Three failure modes to check the draft against:
 | Too vague | Never fires; the agent solves it from general knowledge | Add concrete outputs and trigger words |
 | Too narrow | Fires only when the user names the tool | Add the phrasings that describe the goal, not the tool |
 | Too broad | Fires on unrelated requests, crowding out siblings | Add the "do not use it for" clause |
+
+These are hypotheses until tested. `references/testing.md` covers how to
+measure which failure a description actually has, and how to fix it without
+tuning it to the test prompts.
 
 ## Choosing a shape
 
