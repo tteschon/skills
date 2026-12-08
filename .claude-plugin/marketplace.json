@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "A collection of reusable AI agent skills",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "plugins": [
     {
@@ -42,6 +42,11 @@
       "name": "sdlc",
       "source": "./plugins/sdlc",
       "category": "development"
+    },
+    {
+      "name": "weather",
+      "source": "./plugins/weather",
+      "category": "productivity"
     }
   ]
 }
