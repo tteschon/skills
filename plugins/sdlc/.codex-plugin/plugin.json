@@ -1,0 +1,28 @@
+{
+  "name": "sdlc",
+  "version": "1.0.0",
+  "description": "Agent skills for taking a change from intent.md through spec.md to plan.md, as in Anthropic's AI-native SDLC playbook",
+  "author": {
+    "name": "Tyler Teschon",
+    "url": "https://github.com/tteschon"
+  },
+  "homepage": "https://github.com/tteschon/skills",
+  "repository": "https://github.com/tteschon/skills",
+  "license": "MIT",
+  "keywords": ["sdlc", "intent", "requirements", "spec", "design", "implementation-plan"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "SDLC",
+    "shortDescription": "Take a change from idea to intent.md, spec.md and plan.md",
+    "longDescription": "The planning half of Anthropic's AI-native SDLC playbook, as three files that cite each other. Capture an idea, ticket or incident as intent.md in the originator's own words; turn the accepted intent into spec.md with numbered requirements, a design, a table proving each constraint is met, and areas of concern with named owners, applying whatever policy skills are installed and flagging where they conflict; then plan the build as plan.md from the real codebase, citing every requirement and concern. A bundled checker proves the chain holds - no requirement uncited, no citation pointing at nothing, no planned path that does not exist.",
+    "developerName": "Tyler Teschon",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Write"],
+    "websiteURL": "https://github.com/tteschon/skills",
+    "defaultPrompt": [
+      "I have an idea for a feature - help me write it up as an intent",
+      "Our intent.md for holds-queue-position was accepted - write the spec",
+      "Write the implementation plan for this spec"
+    ]
+  }
+}

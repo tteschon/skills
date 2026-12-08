@@ -51,6 +51,16 @@ plugins/
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
 │   └── skills/new-python-project/
+├── sdlc/                  # A change from intent.md to spec.md to plan.md
+│   ├── plugin.json
+│   ├── .codex-plugin/plugin.json
+│   ├── .claude-plugin/plugin.json
+│   ├── TESTING.md
+│   ├── tests/
+│   └── skills/
+│       ├── write-intent/
+│       ├── write-spec/
+│       └── write-plan/
 └── weather/               # US weather from the National Weather Service
     ├── plugin.json
     ├── .codex-plugin/plugin.json
@@ -80,6 +90,7 @@ codex plugin add fun-skills@tteschon-agent-skills
 codex plugin add obsidian-skills@tteschon-agent-skills
 codex plugin add process-mining@tteschon-agent-skills
 codex plugin add python-skills@tteschon-agent-skills
+codex plugin add sdlc@tteschon-agent-skills
 codex plugin add weather@tteschon-agent-skills
 ```
 
@@ -109,6 +120,7 @@ Alternatively, directly install a Plugin via:
 /plugin install obsidian-skills@tteschon-agent-skills
 /plugin install process-mining@tteschon-agent-skills
 /plugin install python-skills@tteschon-agent-skills
+/plugin install sdlc@tteschon-agent-skills
 /plugin install weather@tteschon-agent-skills
 ```
 
