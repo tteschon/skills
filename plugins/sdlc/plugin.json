@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sdlc",
+  "version": "1.0.0",
+  "description": "Agent skills for taking a change from intent.md through spec.md to plan.md, as in Anthropic's AI-native SDLC playbook",
+  "author": {
+    "name": "Tyler Teschon",
+    "url": "https://github.com/tteschon"
+  },
+  "homepage": "https://github.com/tteschon/skills",
+  "repository": "https://github.com/tteschon/skills",
+  "license": "MIT",
+  "keywords": ["sdlc", "intent", "requirements", "spec", "design", "implementation-plan"]
+}
