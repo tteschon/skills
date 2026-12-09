@@ -41,7 +41,7 @@ coordinates are wrong. Fix them and run again before answering.
 
 | Question | Command |
 |---|---|
-| "What's the weather?", this week, the forecast | `python3 scripts/nws.py LAT,LON` |
+| "What's the weather?", this week, the forecast | `python3 -B <this skill's directory>/scripts/nws.py LAT,LON` |
 | "What's it like right now?" | Same - read NOW |
 | The next few hours, "when does the rain start?" | `--hours 12` (the hourly forecast runs about 6 days) |
 | One day, "is Saturday good for X?" | `--date saturday` |
@@ -124,7 +124,7 @@ with 0.8 in is a real risk of a soaking.
   curl -s 'https://api.weather.gov/alerts/active?point=38.8987,-77.0352' | jq '.features[].properties.expires'
 
   # CORRECT - end times from `ends`, upgraded and cancelled alerts left out
-  python3 scripts/nws.py 38.8987,-77.0352
+  python3 -B <this skill's directory>/scripts/nws.py 38.8987,-77.0352
   ```
 
 - **Periods are named after holidays.** On Thanksgiving the forecast says
@@ -140,8 +140,8 @@ with 0.8 in is a real risk of a soaking.
 "Can I stain the deck in Linn, Kansas this Saturday?"
 
 ```bash
-python3 scripts/nws.py 39.7456,-97.0892 --date saturday
-python3 scripts/nws.py 39.7456,-97.0892 --date sunday
+python3 -B <this skill's directory>/scripts/nws.py 39.7456,-97.0892 --date saturday
+python3 -B <this skill's directory>/scripts/nws.py 39.7456,-97.0892 --date sunday
 ```
 
 ```

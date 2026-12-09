@@ -1,6 +1,6 @@
 {
   "name": "agent-performance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent skills for measuring how Claude Code agents perform, starting with what they cost",
   "author": {
     "name": "Tyler Teschon",
