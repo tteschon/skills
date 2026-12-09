@@ -103,7 +103,7 @@ SUP-1042,Done,2026-03-04T09:12:45+00:00
 ## Step 4 - Check it can be mined
 
 ```bash
-python3 <this skill's directory>/scripts/check_log.py events.csv
+python3 -B <this skill's directory>/scripts/check_log.py events.csv
 ```
 
 Pass `--case`, `--activity`, `--timestamp` only for a file that does not use

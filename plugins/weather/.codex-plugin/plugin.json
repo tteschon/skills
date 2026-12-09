@@ -1,6 +1,6 @@
 {
   "name": "weather",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Agent skills for US weather from the National Weather Service - forecasts, current conditions, alerts and day planning",
   "author": {
     "name": "Tyler Teschon",

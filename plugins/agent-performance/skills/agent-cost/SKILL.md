@@ -38,11 +38,11 @@ OpenTelemetry Collector file exporter's both load.
 ## Step 2 - Run it
 
 ```bash
-python3 scripts/cost_report.py
-python3 scripts/cost_report.py --source telemetry --since 2026-10-15
-python3 scripts/cost_report.py --project my-repo --until 2026-10-31
-python3 scripts/cost_report.py --what-if claude-opus-5-5
-python3 scripts/cost_report.py --json cost.json
+python3 -B <this skill's directory>/scripts/cost_report.py
+python3 -B <this skill's directory>/scripts/cost_report.py --source telemetry --since 2026-10-15
+python3 -B <this skill's directory>/scripts/cost_report.py --project my-repo --until 2026-10-31
+python3 -B <this skill's directory>/scripts/cost_report.py --what-if claude-opus-5-5
+python3 -B <this skill's directory>/scripts/cost_report.py --json cost.json
 ```
 
 Dates are UTC and inclusive. `--project` matches any part of the label shown
@@ -109,7 +109,7 @@ mention that before it is shared.
   cat ~/.claude/projects/*/*.jsonl | jq '.message.usage.output_tokens' | paste -sd+ | bc
 
   # CORRECT - counts each response once, and includes subagents
-  python3 scripts/cost_report.py
+  python3 -B <this skill's directory>/scripts/cost_report.py
   ```
 
 - **Subagent transcripts are nested** under `<session>/subagents/`. A glob of
