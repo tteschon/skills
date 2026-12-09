@@ -61,9 +61,8 @@ Three failure modes to check the draft against:
 | Too narrow | Fires only when the user names the tool | Add the phrasings that describe the goal, not the tool |
 | Too broad | Fires on unrelated requests, crowding out siblings | Add the "do not use it for" clause |
 
-These are hypotheses until tested. `references/testing.md` covers how to
-measure which failure a description actually has, and how to fix it without
-tuning it to the test prompts.
+These are hypotheses until tested - Step 7 of `SKILL.md` measures which
+failure a description actually has.
 
 ## Choosing a shape
 
