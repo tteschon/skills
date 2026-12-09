@@ -43,12 +43,22 @@ using one.
 `newtab`, not `total=true`.
 
 Inside `content=`, write newlines as a literal `\n` and tabs as `\t`. Passing a
-real multi-line string is what silently produces a one-line note.
+real multi-line string is what silently produces a one-line note. The
+conversion has no escape, so every `\n` and `\t` converts - LaTeX `\theta`
+or a path like `C:\notes` comes out corrupted. Content with a backslash, or
+longer than about 4 KB, goes straight to the note's file instead (see
+"Reading the vault without the CLI").
+
+A dot in a name starts the extension, so a name containing one needs `.md`
+spelled out: `create path="Meetings/Standup 2026.11.06.md"`, not
+`name="Standup 2026.11.06"`.
 
 ## File targeting
 
 - `file=<name>` resolves by name the way a wikilink does. Convenient, but it
-  picks one match silently when several notes share a name.
+  picks one match silently when several notes share a name. Aliases do not
+  resolve, and files other than notes need their extension
+  (`file="Projects.base"`).
 - `path=<folder/note.md>` is exact, including the extension.
 
 **Use `path=` for anything that writes.** Omitting both targets whatever note
@@ -81,7 +91,7 @@ obsidian read path="folder/My Note.md"
 obsidian outline path="folder/My Note.md"            # headings only
 obsidian daily:read
 obsidian daily:append content="- [ ] New task"
-obsidian create name="New Note" path="folder" template="Daily Note"
+obsidian create path="folder/New Note.md" template="Daily Note"
 obsidian append path="folder/My Note.md" content="New line"
 obsidian properties path="folder/My Note.md"
 obsidian property:set name=status value=done path="folder/My Note.md"
@@ -101,7 +111,9 @@ index rather than on file text - backlinks, orphans, tag counts, wikilink
 resolution, templates, or the daily note's configured folder and date format.
 
 **Route every write through the CLI**, so a note the user has open cannot
-clobber the change with an unsaved buffer.
+clobber the change with an unsaved buffer. The exception is content
+`content=` would corrupt - a backslash, or more than about 4 KB. Write that
+to the file with the Write tool, then read it back through the CLI.
 
 ## Validating a write
 
@@ -130,6 +142,12 @@ the CLI and means the binary is absent.
 overwrite`, which replaces a whole file. To add to an existing note, `append`
 or `prepend` - never `create overwrite`.
 
+Use `rename` and `move`, never `mv`, so Obsidian rewrites the links. If other
+notes link to the file and Settings - Files and links - Automatically update
+internal links is off, the command waits on a dialog in the app until someone
+answers it. A `rename` or `move` that never returns is that dialog - tell the
+user to look at Obsidian.
+
 ## Troubleshooting
 
 **The CLI is missing.** `command -v obsidian` printing nothing means it is not
@@ -140,6 +158,10 @@ Command line interface on installer 1.12.7 or later. Say what is missing and
 stop. Do not install anything, do not write to the vault directory as a
 workaround, and do not fall back to editing Markdown by hand unless the user
 asks after being told.
+
+**"Unable to find Obsidian" while the app is open.** In a sandboxed shell this
+is the sandbox blocking the CLI's local socket, not a closed app. Say so
+rather than asking the user to open an app that is already running.
 
 **A command pauses.** Obsidian was closed and the command is launching it.
 Wait, then rerun.
