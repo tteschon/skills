@@ -10,7 +10,9 @@ Turn an idea into a skill directory that does three things: fires when it
 should, is worth reading when it does, and passes CI.
 
 The job is not done when `SKILL.md` exists. It is done when Step 6 goes
-green and the description has been read cold against the sibling skills.
+green, the description has been read cold against the sibling skills, and
+Step 7 has shown the skill fires and helps - or the report says plainly
+that it has not been run.
 
 ## Before you write
 
@@ -23,9 +25,13 @@ questions, use one prompt containing all of them:
    reconstruct later.
 3. **Which plugin** - list `plugins/*/` and offer what is actually there, or
    a new plugin. Never assume the set of plugins from memory; it grows.
+4. **What it is drawn from** - a task done with an agent and the corrections
+   it needed, real inputs and outputs, runbooks, review comments. A skill
+   written from general knowledge comes out as general advice. With nothing
+   to draw on, offer to do the task once first and write the skill from it.
 
 **Skip any question the user already answered.** "Add a skill to python-skills
-that sets up Terraform modules" answers all three. Asking anyway costs a
+that sets up Terraform modules" answers the first three. Asking anyway costs a
 round trip and tells the user you were not reading.
 
 ## Step 1 - Place it
@@ -69,9 +75,9 @@ a warning in `scripts/validate.py`:
 | `name` | yes | Matches the directory name exactly |
 | `description` | yes | Non-empty, max 1024 chars - the whole triggering surface |
 | `compatibility` | no | Max 500 chars; what must exist on the machine |
-| `allowed-tools` | no | Narrows the tools the skill may use |
+| `allowed-tools` | no | Space-separated tools pre-approved to run, e.g. `Bash(git:*) Read`. Experimental; clients differ |
 | `license` | no | Only if it differs from the repo's MIT |
-| `metadata` | no | Free-form string map |
+| `metadata` | no | Map of string keys to string values - see below |
 
 The description is the only part of the skill an agent sees before deciding
 whether to load it. Write it third person and make it carry both halves:
@@ -86,6 +92,11 @@ own validator parses this frontmatter with a small hand-rolled parser, and
 `>`/`|` block scalars survive it as literal `>` text in the value. An
 unquoted `: ` inside a value is a YAML error - the existing skills use ` - `
 where they want a colon.
+
+`metadata` is the exception: an indented map of string values
+(`metadata:` then `  version: "1.0"`, quoted so YAML keeps it a string).
+`scripts/validate.py` reads it as one joined string and checks nothing
+inside it, so only `skills-ref` catches a mistake there.
 
 ## Step 3 - Write the body
 
@@ -109,12 +120,17 @@ whether a skill is used or skimmed:
 |---|---|
 | Detail read only in some runs | `references/<topic>.md` |
 | Deterministic work better done by code | `scripts/<name>.py` |
-| Files the skill copies out verbatim | `assets/` |
+| Files the skill copies out verbatim, long templates | `assets/` |
 
 Reference them by path relative to the skill directory, and say *when* to
 read each one and *why* - "Read `references/configs.md` and copy the blocks
 that match" beats a bare link, because an agent that does not know the payoff
-will skip it.
+will skip it. Keep references one level deep - a reference that sends the
+agent to another reference is a chain it will not finish.
+
+Before writing a script, read `references/scripts.md` - an agent runs it
+with no terminal and acts on its output alone, which changes how it must
+take input, fail and print.
 
 Never use a symlink anywhere under a plugin: `scripts/validate.py` treats any
 symlink as an error, since package paths must stay inside the plugin root.
@@ -177,11 +193,28 @@ it in, or pull in a sibling instead? Fix the overlap now; a skill that never
 fires is worse than no skill, and one that fires on everything is worse
 still.
 
-## Step 7 - Report
+## Step 7 - Test that it fires and helps
 
-Tell the user the path, the description as written, the trigger phrases it is
-meant to catch, and any manifest or README text updated alongside it. Do not
-commit unless asked.
+The validators prove the skill is well-formed, not that it works. Two tests
+do, and neither can be done by reading - `references/testing.md` has how:
+
+- **Triggering** - 8-10 prompts that should load the skill and 8-10
+  near-misses that should not, each run 3 times in a fresh session.
+- **Output** - 2-3 realistic tasks, each run with and without the skill.
+
+Use the `skill-creator` skill for both when it is installed. Record the
+prompts in the plugin's `TESTING.md` so the next edit can re-run them.
+
+A skill can only be tested where it is installed. If it is not - a new
+plugin, or a session that cannot run headless sessions - write the prompts
+anyway and say in the report that they have not been run. Never report a
+skill as triggering on the strength of the description reading well.
+
+## Step 8 - Report
+
+Tell the user the path, the description as written, the trigger phrases it
+is meant to catch, the Step 7 results or that Step 7 has not run, and any
+manifest or README text updated alongside it. Do not commit unless asked.
 
 ## Gotchas
 
