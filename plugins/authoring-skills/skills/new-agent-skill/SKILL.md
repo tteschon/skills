@@ -50,16 +50,11 @@ skill belongs in a different plugin - or a new one. A new plugin is five
 files and two marketplace entries, so do not create one casually, but do not
 stuff an unrelated skill into the largest existing plugin either.
 
-This holds for any plugin the repo grows, not just the ones present today.
-The only fixed vocabulary is the Codex `category` bucket a new plugin must
-pick from; `references/packaging.md` lists the current set.
-
-Two splits in this repository's history are worked examples of the judgment
-above, both prompted by exactly that test failing: `obsidian-skills` was cut
-out of `work-skills` when its install-time text had to describe uv, pytest and
-a note-per-task system in one sentence, and `work-skills` itself later became
-`authoring-skills` and `python-skills` for the same reason. Read either split's
-diff before scaffolding a plugin.
+The `obsidian-skills` and `python-skills` splits in this repository's
+history are worked examples: each happened when the install-time text had to
+describe two unrelated jobs in one sentence. The only fixed vocabulary is the
+Codex `category` bucket a new plugin must pick;
+`references/packaging.md` lists the current set.
 
 Directory name rules, checked by three separate validators: lowercase letters,
 digits and hyphens only, 1-64 chars, no leading, trailing, or doubled hyphen.
@@ -75,17 +70,14 @@ a warning in `scripts/validate.py`:
 | `name` | yes | Matches the directory name exactly |
 | `description` | yes | Non-empty, max 1024 chars - the whole triggering surface |
 | `compatibility` | no | Max 500 chars; what must exist on the machine |
-| `allowed-tools` | no | Space-separated tools pre-approved to run, e.g. `Bash(git:*) Read`. Experimental; clients differ |
+| `allowed-tools` | no | Space-separated tools pre-approved to run, e.g. `Bash(git:*) Read`. Experimental; see the Gotchas entry before using it |
 | `license` | no | Only if it differs from the repo's MIT |
 | `metadata` | no | Map of string keys to string values - see below |
 
 The description is the only part of the skill an agent sees before deciding
-whether to load it. Write it third person and make it carry both halves:
-what the skill does, and the concrete situations that should pull it in -
-including the words a user would type. Read
-`references/writing-style.md` before drafting it; that file has the pattern
-the existing descriptions follow and the failure modes on either side of it
-(too vague to fire, too narrow to fire, fires on everything).
+whether to load it: third person, what the skill does and the concrete
+situations that should pull it in, in the words a user would type. Read
+`references/writing-style.md` before drafting it.
 
 Keep every value on one line, or continue it on an indented line. The repo's
 own validator parses this frontmatter with a small hand-rolled parser, and
@@ -93,8 +85,7 @@ own validator parses this frontmatter with a small hand-rolled parser, and
 unquoted `: ` inside a value is a YAML error - the existing skills use ` - `
 where they want a colon.
 
-`metadata` is the exception: an indented map of string values
-(`metadata:` then `  version: "1.0"`, quoted so YAML keeps it a string).
+`metadata` is the exception: an indented map of quoted string values.
 `scripts/validate.py` reads it as one joined string and checks nothing
 inside it, so only `skills-ref` catches a mistake there.
 
@@ -128,9 +119,8 @@ that match" beats a bare link, because an agent that does not know the payoff
 will skip it. Keep references one level deep - a reference that sends the
 agent to another reference is a chain it will not finish.
 
-Before writing a script, read `references/scripts.md` - an agent runs it
-with no terminal and acts on its output alone, which changes how it must
-take input, fail and print.
+Before writing a script, read `references/scripts.md`: an agent runs it with
+no terminal and acts on its output alone.
 
 Never use a symlink anywhere under a plugin: `scripts/validate.py` treats any
 symlink as an error, since package paths must stay inside the plugin root.
@@ -148,21 +138,12 @@ the version did not. It skips when the base ref will not resolve, so a shallow
 clone or a fresh repository does not fail - which is why CI checks out with
 `fetch-depth: 0`.
 
-The rest needs no manifest change to *validate*, but the manifests carry
-user-facing text that a new skill can make stale:
-
-- `keywords` in all three of `plugin.json`, `.claude-plugin/plugin.json`, and
-  `.codex-plugin/plugin.json` - these must stay byte-identical to each other.
-- `interface.shortDescription`, `interface.longDescription`, and
-  `interface.defaultPrompt` in `.codex-plugin/plugin.json` - this is the copy
-  a user reads on the install surface.
-- The layout tree in `README.MD`, which names each skill directory.
-
-Creating a new plugin, renaming one, or changing shared metadata is a
-different job with exact field-sync rules. Read `references/packaging.md`
-before touching any manifest or marketplace file - the shared fields are
-compared for strict equality across three manifests, and the Codex category
-is compared against the marketplace entry as well.
+A new skill can also make manifest text stale: `keywords` (identical in all
+three manifests), the Codex `interface.*Description` and `defaultPrompt`
+that a user reads at install time, and the layout tree in `README.MD`.
+Creating a plugin, renaming one, or changing shared metadata has exact
+field-sync rules - read `references/packaging.md` before touching any
+manifest or marketplace file.
 
 ## Step 6 - Verify until green
 
@@ -178,13 +159,11 @@ uv run --no-project --with skills-ref==0.1.1 python -m skills_ref.cli validate p
 python3 scripts/validate.py
 ```
 
-The three schema checks need network access. `scripts/validate.py` is
-stdlib-only and offline, so run it first when working without a connection -
-it catches most structural mistakes on its own.
-
-`scripts/validate.py` prints warnings to stdout and errors to stderr, and
-only errors set the exit code. Read the warnings anyway - an unrecognized
-frontmatter key shows up there, and it means some clients will ignore it.
+The schema checks need network access; `scripts/validate.py` is stdlib-only
+and offline, so run it first without a connection. It prints warnings to
+stdout and errors to stderr, and only errors set the exit code - read the
+warnings anyway: an unrecognized frontmatter key shows up there, and some
+clients will ignore it.
 
 Then do the check no validator performs: **read the description cold** beside
 the descriptions of every sibling skill in the repo and answer two questions.
@@ -222,60 +201,26 @@ to this repository's validators.
 
 - **A new skill that ships without a `version` bump is invisible to everyone
   who already installed the plugin.** Claude Code caches the extracted plugin
-  under its version number - `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`.
-  Re-adding the marketplace re-clones the repository, so the clone looks
-  current and the skill is plainly there on disk, but the cache key did not
-  change, so the stale payload is reused and the new skill never loads. Every
-  validator passes, CI is green, and the skill simply does not appear. Bump
-  `version` in all three manifests in the same commit that adds the skill.
-  The local escape hatch is `rm -rf` on that one version directory, but it
-  fixes only the machine it is run on.
-- **The name must match the directory in three places at once.** Renaming a
-  skill means renaming the directory *and* the frontmatter `name`. `skills-ref`
-  NFKC-normalizes both before comparing, so visually identical Unicode names
-  can still pass - but `scripts/validate.py` compares raw strings and will
-  not. Stay in ASCII.
-- **`scripts/validate.py` parses frontmatter itself, and its parser is not
-  YAML.** It handles `key: value` lines plus indented continuations, nothing
-  else. A construct that `strictyaml` accepts can still be misread here -
-  block scalars in particular. One line per key, or indented continuation.
-- **Shared manifest fields are compared with `!=`, not "compatible with".**
-  `version`, `description`, `author`, `homepage`, `repository`, `license`,
-  and `keywords` must be identical across the portable, Claude, and Codex
-  manifests - including keyword *order*, since the lists are compared
-  directly:
-
-  ```json
-  // WRONG - same set, different order, fails the != comparison
-  "keywords": ["uv", "python"]      // plugin.json
-  "keywords": ["python", "uv"]      // .codex-plugin/plugin.json
-
-  // CORRECT - byte-identical in all three
-  "keywords": ["python", "uv"]
-  ```
-- **`interface.category` must equal the Codex marketplace entry's
-  `category`,** and both must be one of the Codex buckets listed in
-  `scripts/validate.py`. The Claude marketplace's `category` is separate,
-  lowercase, and unvalidated - do not copy one into the other.
-- **`skills` in `.codex-plugin/plugin.json` must be exactly `./skills` or
-  `./skills/`.** No other spelling passes:
-
-  ```json
-  // WRONG - no leading ./
-  "skills": "skills/"
-
-  // CORRECT
-  "skills": "./skills/"
-  ```
-- **A literal `[TODO:` anywhere in a manifest is an error.** Scaffolding a
-  plugin by copying another one and leaving placeholders will fail CI, by
-  design. Fill them in before running the validator.
-- **`defaultPrompt` takes 1 to 3 strings, each at most 128 chars.** They are
-  the suggested prompts shown at install time, so write them as things a user
-  would actually say, not as feature names.
-- **The portable `plugin.json` schema is closed.** Only the ten fields in
-  `PORTABLE_MANIFEST_FIELDS` are permitted, and `$schema` must be exactly the
-  1.0.0 plugin schema URL. Extra keys go in `extensions`, not at the top level.
+  under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`. Re-adding
+  the marketplace re-clones the repository, so the skill is on disk, but the
+  cache key did not change and the stale payload is reused. Every validator
+  passes and the skill simply does not appear. Bump `version` in all three
+  manifests in the same commit.
+- **`allowed-tools` can stop a skill from loading at all.** In headless
+  `claude -p`, a skill that declares it was refused at the Skill call itself
+  ("running the skill needs your permission"), while the same skill without
+  it loaded and only the tool call it wanted was held back. Add it only for
+  a tool call that must never prompt, and test a headless load first.
+- **Renaming a skill means renaming the directory *and* the frontmatter
+  `name`.** `skills-ref` NFKC-normalizes both before comparing, so lookalike
+  Unicode names pass it - but `scripts/validate.py` compares raw strings and
+  will not. Stay in ASCII.
+- **Manifest rules are strict, and the messages are terse.** Shared fields
+  (including `keywords` order) must be identical across the three manifests,
+  the Codex `category` must equal the marketplace entry's, `skills` must be
+  `./skills/`, a `[TODO:` marker is an error, and the portable `plugin.json`
+  is a closed schema. `references/packaging.md` has each rule and its fix -
+  read it before editing a manifest, rather than after CI fails.
 - **Skill names are namespaced per plugin (`python-skills:foo`), but the
   descriptions all compete in one list.** Two skills in different plugins can
   share a name without failing validation and still confuse every agent that
