@@ -27,4 +27,18 @@ python3 -B plugins/authoring-skills/skills/new-agent-skill/scripts/trigger_test.
 
 ## 2. Triggering
 
-Not written yet.
+The prompts are in `tests/triggers.tsv`. This plugin tests against the
+repository itself, so `--repo .` - the fixture is the repository the skill
+works on:
+
+```bash
+python3 -B plugins/authoring-skills/skills/new-agent-skill/scripts/trigger_test.py \
+  plugins/authoring-skills/tests/triggers.tsv --plugin-dir plugins/authoring-skills --repo .
+```
+
+### Results - 2026-12-09, authoring-skills 5.2.0
+
+17/17 prompts passed with 3 runs each at 6 turns. The should-not prompts
+that named a neighbour went to it every time: `weather:us-weather`,
+`sdlc:write-intent`, `python-skills:new-python-project`, `update-config`,
+`anthropic-skills:mcp-builder` and `code-review`.

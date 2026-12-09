@@ -1,0 +1,20 @@
+# Trigger prompts for authoring-skills. Run with scripts/trigger_test.py
+# against this repository itself (--repo .) - see TESTING.md.
+# skill<TAB>prompt<TAB>why
+new-agent-skill	Add a skill to python-skills that sets up Django projects	New skill in a named plugin
+new-agent-skill	scaffold a new plugin called home-network with a skill for checking my router	New plugin
+new-agent-skill	CI is failing on validate.py for the sdlc plugin, can you fix it?	Failed validation
+new-agent-skill	The obsidian-cli SKILL.md is getting long, split the troubleshooting out into a reference	Restructuring a SKILL.md
+new-agent-skill	my weather skill never seems to fire when I ask about forecasts - can you fix its description?	Description that does not trigger
+new-agent-skill	write a SKILL.md for turning meeting transcripts into action items	Names SKILL.md
+new-agent-skill	add a keyword to the process-mining plugin manifests	Packaging only
+new-agent-skill	I want to package my git-hygiene prompts as an agent skill	Turning prompts into a skill
+new-agent-skill	Why does the marketplace.json schema check fail after I added fun-skills?	Names marketplace.json
+-	Use the us-weather skill to get the forecast for Denver	Invoking an existing skill - excluded by the description
+-	Write an intent.md for adding dark mode to the app	sdlc:write-intent
+-	Set up a new Python project with uv and ruff	python-skills:new-python-project
+-	Write a Claude Code hook that blocks rm -rf	A hook, not a skill
+-	Build an MCP server for our ticketing API	mcp-builder
+-	Run the sdlc checker tests	Runs existing tests
+-	Add .DS_Store to the gitignore	Repository housekeeping
+-	Review the diff on this branch for bugs	Code review

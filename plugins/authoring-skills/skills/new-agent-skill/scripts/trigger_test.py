@@ -175,6 +175,10 @@ def judge(run: dict, plugin: str, plugin_dir: str, expect: str) -> str:
                 f"({', '.join(run['plugin_skills']) or 'none from ' + plugin})")
     mine = [s for s in run["loaded"] if s.startswith(plugin + ":")]
     hit = expect in mine if expect != "-" else bool(mine)
+    if not hit and run["result"] and not run["max_turns"]:
+        # The session ended on an error (usage limit, API failure) before it
+        # could load anything - that is no evidence about the description.
+        return f"ERROR: session ended with: {run['result'][:100]}"
     return "LOADED" if hit else "NOT-LOADED"
 
 

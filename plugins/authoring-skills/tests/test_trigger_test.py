@@ -191,6 +191,24 @@ class Judge(unittest.TestCase):
         v = self.verdict([self.init], plugin_dir="/repo/plugins/demo")
         self.assertIn("not /repo/plugins/demo", v)
 
+    def test_session_that_ends_on_an_error_is_not_a_miss(self):
+        err = {"type": "result", "subtype": "success", "is_error": True,
+               "result": "You've hit your 5-hour limit"}
+        v = self.verdict([self.init, err])
+        self.assertTrue(v.startswith("ERROR: session ended with"), v)
+        self.assertIn("5-hour limit", v)
+
+    def test_max_turns_ending_is_still_a_miss(self):
+        end = {"type": "result", "subtype": "error_max_turns", "is_error": True,
+               "result": "ran out"}
+        self.assertEqual(self.verdict([self.init, end]), "NOT-LOADED")
+
+    def test_load_before_an_error_still_counts(self):
+        err = {"type": "result", "subtype": "success", "is_error": True,
+               "result": "late failure"}
+        self.assertEqual(
+            self.verdict([self.init, self.skill("demo:alpha"), err]), "LOADED")
+
     def test_expected_skill_missing_from_session(self):
         v = self.verdict([self.init], expect="demo:beta")
         self.assertIn("demo:beta not among", v)

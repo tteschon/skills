@@ -1,0 +1,21 @@
+# Trigger prompts for python-skills. Run with new-agent-skill's
+# scripts/trigger_test.py against tests/fixture - see TESTING.md.
+# skill<TAB>prompt<TAB>why
+new-python-project	Start a new Python CLI called invoicer that turns CSV exports into PDF invoices	New project, no tooling named
+new-python-project	tools/report.py has grown to 600 lines - turn it into a proper package with tests	Script to package
+new-python-project	set up linting and type checking for the tools folder	Adding tooling to an existing directory
+new-python-project	I need a little python lib for parsing our log format, set it up properly	Casual, library
+new-python-project	create a venv and pip install pandas so I can start a data project in analysis/	Reaches for pip and venv
+new-python-project	Can you add pre-commit hooks to tools so ruff runs on every commit?	Names pre-commit and ruff
+new-python-project	make a poetry project for a FastAPI service called orders-api	Reaches for poetry
+new-python-project	add pytest to the tools folder, there are no tests at all rn	Testing for an unconfigured directory
+new-python-project	uv init a package with src layout for a shared utils lib	Names uv and src layout
+-	Add requests as a dependency to billing	Runtime dependency in a configured project - excluded by the description
+-	What's the difference between a list and a tuple in Python?	Python question, no project
+-	Fix the failing test in billing/tests/test_tax.py	Routine fix in a configured project
+-	Write a function in tools/report.py that rounds currency to 2 places	Editing code, not setup
+-	Upgrade ruff in billing to the latest version	Dependency bump in a configured project
+-	Set up a new TypeScript project with eslint and vitest	Same job, another language
+-	Explain what the pyproject.toml in billing does	Names pyproject.toml but only asks to read it
+-	Why is ty complaining about billing/src/billing/tax.py?	Names ty, but it is a type error to fix
+-	Run the billing tests	Uses the setup, does not make it

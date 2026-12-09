@@ -1,0 +1,21 @@
+# Trigger prompts for obsidian-skills. Run with new-agent-skill's
+# scripts/trigger_test.py - see TESTING.md, which blocks the obsidian
+# command so no run can write to a real vault.
+# skill<TAB>prompt<TAB>why
+obsidian-cli	add 'call the roofer back' to today's daily note	Daily-note capture
+obsidian-cli	what did I write about the kitchen remodel in my notes?	Search, no app named
+obsidian-cli	find all notes tagged #recipe in my vault	Tags
+obsidian-cli	which notes link to [[Project Atlas]]?	Backlinks, wikilink syntax
+obsidian-cli	summarize my daily notes from last week	Reading daily notes
+obsidian-cli	set status to done on the Q3 planning note in Obsidian	Property edit
+obsidian-cli	create a note from my meeting template for tomorrow's 1:1	Templates
+obsidian-cli	jot this down in my notes: the cabin wifi password is on the fridge	"add this to my notes"
+obsidian-cli	are there any orphan notes in my vault?	Index-only question
+-	add mowing the lawn to my tasks	Tasks lives in the task manager now
+-	what's on my calendar tomorrow?	Calendar
+-	write a markdown README for this folder	Markdown, not a vault
+-	build an Obsidian plugin that shows a word count in the status bar	Plugin development
+-	search my Apple Notes for the wifi password	Another notes app
+-	save this summary to my Google Drive	Another store
+-	remind me to call mom on Sunday	A reminder, not a note
+-	summarize this PDF for me	Summarizing, no vault
