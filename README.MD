@@ -35,9 +35,7 @@ plugins/
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
-│   └── skills/
-│       ├── obsidian-cli/
-│       └── obsidian-tasks/
+│   └── skills/obsidian-cli/
 ├── process-mining/        # Process mining event logs with the pmx CLI
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
