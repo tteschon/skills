@@ -1,6 +1,6 @@
 ---
 name: obsidian-cli
-description: Read, search, and edit an Obsidian vault with the obsidian CLI - notes, daily notes, properties, tags, backlinks, templates, and bases. Use when finding or summarizing notes, capturing into today's daily note, editing a note, or when the user mentions Obsidian, their vault, a daily note, a wikilink, or says "add this to my notes". Do NOT use for a vault where each task is its own note - that is obsidian-tasks.
+description: Read, search, and edit an Obsidian vault with the obsidian CLI - notes, daily notes, properties, tags, backlinks, templates, and bases. Use when finding or summarizing notes, capturing into today's daily note, editing a note, or when the user mentions Obsidian, their vault, a daily note, a wikilink, or says "add this to my notes".
 compatibility: Requires the obsidian CLI - Obsidian desktop 1.12.7+ with Settings - General - Command line interface enabled, and the app running
 ---
 
