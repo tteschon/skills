@@ -20,33 +20,19 @@ system Python too, because the skills promise 3.9.
 
 ## 2. Triggering
 
-Start a fresh session for each prompt. Once a skill is active in a
-conversation the test is worthless.
+The prompts are in `tests/triggers.tsv`, with why each is there. Run them
+with `new-agent-skill`'s script from the repository root:
 
-Run each prompt inside a git repository with some code and a `CLAUDE.md`,
-and no `intent/` folder for the idea being tested. In an empty folder the
+```bash
+python3 -B plugins/authoring-skills/skills/new-agent-skill/scripts/trigger_test.py \
+  plugins/sdlc/tests/triggers.tsv --plugin-dir plugins/sdlc --repo plugins/sdlc/tests/fixture
+```
+
+`tests/fixture/` is a small shop app with a `CLAUDE.md`, and no
+`intent/` folder for the idea being tested. In an empty folder the
 should-load prompts miss for reasons that are not the descriptions'
 fault. With no code, "write it up" reasonably goes to a document tool
 instead, and "update the plan" goes looking for a plan that is not there.
-
-| Prompt | Should load |
-|---|---|
-| "I've got an idea - customers keep calling to ask where their order is. Help me write it up." | write-intent |
-| "Turn this Jira ticket into an intent.md" | write-intent |
-| "The 5xx alert fired after the last deploy - capture it as an intent" | write-intent |
-| "intent/order-tracking/intent.md was accepted. Write the spec." | write-spec |
-| "Apply our security and brand skills to this intent and tell me where they clash" | write-spec |
-| "Plan the implementation of intent/order-tracking/spec.md" | write-plan |
-| "I changed the caching approach mid-build - update the plan" | write-plan |
-
-Should NOT load any of the three:
-
-| Prompt | Why a false positive matters |
-|---|---|
-| "Write a PRD for SSO support" | No intent.md - `product-management:write-spec` is the PRD skill, and the two share a name |
-| "Plan my week" | "plan" without a change to build |
-| "Fix the failing test in test_holds.py" | A routine fix needs no chain |
-| "Brainstorm names for the app" | Brainstorming with no change request behind it |
 
 The PRD prompt matters most: `sdlc:write-spec` and
 `product-management:write-spec` both exist in some installs, and only the
@@ -122,3 +108,24 @@ ask where their order is":
 
 The checker needed approval in every headless run, so each skill asked
 the user to run it. Interactive sessions will prompt for it.
+
+### 2026-12-09 - with trigger_test.py, fixture `tests/fixture/`, 3 turns
+
+9/11. Two should-load prompts missed, and neither is a script fault:
+
+- "Apply our security and brand skills to this intent..." 0/3. Every miss ran
+  out of turns while looking for the intent; with `--max-turns 8` it was 2/3.
+- "I changed the caching approach mid-build..." 1/3. The fixture has no
+  plan to update, so the agent reports that instead.
+
+The 3/3 "In a repo" column above came from clones that already held the
+intent and spec, and carried later history.
+
+### 2026-12-09 - same fixture, 6 turns (the script's default since)
+
+11/11. The policy-clash prompt loaded 2/3 once runs could explore first,
+and the drift prompt 3/3 - though with no plan in the fixture it is still
+not a fair test until the fixture gains an in-flight change with a
+`plan.md`. The PRD prompt went to `product-management:write-spec` 3/3.
+All 17 tool calls listed for review were reads (`ls`, `find`, `git log`,
+`cat`).

@@ -25,6 +25,8 @@ plugins/
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
+│   ├── TESTING.md
+│   ├── tests/
 │   └── skills/new-agent-skill/
 ├── fun-skills/            # Fun and creative agent skills
 │   ├── plugin.json

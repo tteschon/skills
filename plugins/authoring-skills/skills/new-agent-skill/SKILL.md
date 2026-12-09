@@ -1,7 +1,7 @@
 ---
 name: new-agent-skill
 description: Author and package agent skills in this repository - a SKILL.md that triggers correctly, plus the plugin manifests and marketplace entries scripts/validate.py enforces. Use when writing a new skill, scaffolding a plugin, restructuring or splitting a SKILL.md, fixing a failed validation or CI run, or when the user mentions SKILL.md, Agent Plugins, marketplace.json, .codex-plugin, or .claude-plugin. Do NOT use it to invoke an existing skill - only to author or repair one.
-compatibility: Run from a checkout of the skills repository; needs python3 and uv (for uvx) to run the validators.
+compatibility: Run from a checkout of the skills repository; needs python3 and uv (for uvx) to run the validators, and git plus a signed-in Claude Code CLI for the trigger tests.
 ---
 
 # New Agent Skill
@@ -199,14 +199,13 @@ The validators prove the skill is well-formed, not that it works. Two tests
 do, and neither can be done by reading - `references/testing.md` has how:
 
 - **Triggering** - 8-10 prompts that should load the skill and 8-10
-  near-misses that should not, each run 3 times in a fresh session.
-- **Output** - 2-3 realistic tasks, each run with and without the skill.
+  near-misses that should not, in `plugins/<plugin>/tests/triggers.tsv`.
+  `scripts/trigger_test.py` runs each 3 times in fresh headless sessions
+  against the working-tree copy, inside a fixture repo.
+- **Output** - 2-3 realistic tasks, each run with and without the skill;
+  the `skill-creator` skill automates this when installed.
 
-Use the `skill-creator` skill for both when it is installed. Record the
-prompts in the plugin's `TESTING.md` so the next edit can re-run them.
-
-A skill can only be tested where it is installed. If it is not - a new
-plugin, or a session that cannot run headless sessions - write the prompts
+Where headless `claude` cannot run or is not signed in, write the prompts
 anyway and say in the report that they have not been run. Never report a
 skill as triggering on the strength of the description reading well.
 

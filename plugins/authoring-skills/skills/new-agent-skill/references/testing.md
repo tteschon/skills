@@ -5,10 +5,12 @@ well-formed; they say nothing about whether the description loads the skill
 on the right prompts, or whether the body improves the result once loaded.
 Both are measured by running an agent, never by reading the text.
 
-When the `skill-creator` skill is installed, use it for both tests - it runs
-the prompts in parallel, splits them so the description is not tuned to the
-test, and produces a report. The rest of this file is what it does, for when
-it is not available and for judging its results.
+For triggering, use `scripts/trigger_test.py` - it tests this repository's
+working-tree copy inside a fixture repo, which matters for the reasons under
+"Run them". For output, use the `skill-creator` skill when it is installed;
+it runs the tasks with and without the skill and produces a report. The
+rest of this file is the method, for when neither is available and for
+judging their results.
 
 ## Triggering
 
@@ -38,30 +40,66 @@ adjacent task the skill deliberately does not do:
 | `new-python-project` | "What is a decorator?" | "Add requests as a dependency" - an already-configured project |
 
 Make them realistic: file paths, names, "my manager wants", abbreviations.
-Record them in the plugin's `TESTING.md` as the existing plugins do - one
-table of should-load prompts, one of should-not, each with why.
+Record them in `plugins/<plugin>/tests/triggers.tsv`, one per line -
+the skill that should load (or `-` for none), a tab, the prompt, a tab, why:
+
+```text
+write-intent	The 5xx alert fired after the last deploy - capture it as an intent	An incident as the source
+-	Write a PRD for SSO support	product-management:write-spec owns PRDs
+```
+
+`plugins/sdlc/tests/triggers.tsv` is the model. Point to the file from the
+plugin's `TESTING.md` instead of copying the prompts into tables there.
 
 ### Run them
 
 Each prompt in a fresh session, 3 times - the same prompt can load the skill
-on one run and not the next. A prompt passes when its trigger rate (runs
-that loaded the skill / runs) is above 0.5 for should-load, below 0.5 for
-should-not.
+on one run and not the next. A prompt passes when more than half its runs
+load the skill, or for `-`, when no more than half load any of the plugin's.
 
-In Claude Code a run can be headless. A skill load shows up as a `Skill`
-tool call naming the skill as `<plugin>:<skill>`:
+In Claude Code, `scripts/trigger_test.py` does all of it. Dry-run first - it
+prints how many sessions the real run will start:
 
 ```bash
-claude -p "$PROMPT" --output-format stream-json --verbose --max-turns 3 \
-  | jq -e --arg s "process-mining:build-event-log" \
-      'select(.type == "assistant") | .message.content[]?
-       | select(.type == "tool_use" and .name == "Skill" and .input.skill == $s)' \
-  > /dev/null && echo loaded || echo not-loaded
+python3 -B <this skill's directory>/scripts/trigger_test.py \
+  plugins/<plugin>/tests/triggers.tsv --plugin-dir plugins/<plugin> \
+  --repo <fixture repo> [--ref <commit>] --dry-run
 ```
 
-Check the first run's stream by hand before trusting the count - if the
-client names the tool or the skill differently, every prompt reads as
-`not-loaded` and the description looks broken when it is not.
+Then drop `--dry-run`. It prints PASS, FAIL or ERROR per prompt, with any
+other skill that loaded instead, and exits 0 when all pass, 1 when one
+fails, 3 when a run could not be judged:
+
+| Result | Do |
+|---|---|
+| FAIL | Fix the description - next section |
+| FAIL, "ran out of turns" | The agent explored before loading; rerun with `--max-turns 10` before blaming the description |
+| `also: <other skill>` | A neighbour took the prompt; name it in a "Not for" clause, or accept it |
+| ERROR, no session started | `claude` is not signed in - the user runs `claude auth login` |
+| ERROR, loaded from another path | The run tested a different copy; check `--plugin-dir` |
+| A "Review" list | Tool calls that succeeded; confirm each stayed inside its run's clone |
+
+Things the script does that a hand-run loop gets wrong:
+
+- **It tests the working tree.** `--plugin-dir` replaces the installed copy
+  for each session, so an edited description is what runs. Plain `claude -p`
+  tests the installed version, and the loop of editing and rerunning
+  measures the old text every time.
+- **It needs a fixture repository.** In an empty folder, prompts about code
+  miss for want of code. Pass a small app with a `CLAUDE.md`, at a commit
+  from before the change the prompts describe - a fixture that already
+  holds the answer makes the agent point at it instead of loading a skill.
+  Each run gets only the history up to `--ref`, so `git log --all` cannot
+  find it either.
+- **A run is a real session.** It has the user's connectors, permissions
+  and pre-approved commands, and acts for up to `--max-turns` turns. The
+  script stops a run once the expected skill loads and lists for review
+  any tool call that succeeded. A prompt that writes - "add this to my daily
+  note" - writes to the real place if that tool is pre-approved: block it
+  with `--extra "--disallowedTools <tool>"`.
+
+Without Claude Code headless sessions, run each prompt by hand in a fresh
+session and count the `Skill` tool calls.
 
 ### Fix the description without overfitting
 
