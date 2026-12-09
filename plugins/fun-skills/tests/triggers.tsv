@@ -1,0 +1,19 @@
+# Trigger prompts for fun-skills. Run with new-agent-skill's
+# scripts/trigger_test.py against tests/fixture - see TESTING.md.
+# skill<TAB>prompt<TAB>why
+chompsaw-project-designer	design a ChompSaw project for my 7 year old - a cardboard castle	Names the tool
+chompsaw-project-designer	we have a chompsaw and a pile of boxes, what can we build this weekend?	Idea request, lowercase
+chompsaw-project-designer	make me printable templates for a cardboard marble run	Templates, no tool named
+chompsaw-project-designer	I want to cut out a cardboard pom-pom launcher - can you make the pattern pieces?	Pattern pieces
+chompsaw-project-designer	Design a cardboard dinosaur my kids can cut out and slot together	Cut-out toy, no tool named
+chompsaw-project-designer	the robot pattern you made last time was too small - can you scale it up for legal paper?	Resizing an earlier pattern
+chompsaw-project-designer	cardboard dollhouse furniture I can trace and cut, letter size please	Paper size, trace and cut
+chompsaw-project-designer	any Chompshop project ideas for a rainy afternoon?	Names Chompshop
+-	what's the best way to recycle cardboard boxes?	Cardboard, nothing to build
+-	make me a PDF of my grocery list	PDF, no pattern
+-	design a birthday party invitation I can print	Printable, not a cut-out build
+-	give me a sewing pattern for a tote bag	A pattern, wrong material
+-	what should I build with LEGO this weekend?	Kids' build, wrong medium
+-	How do I use a jigsaw to cut plywood safely?	A saw, but wood
+-	draw a floor plan for my garage workshop	A plan drawing, not a cut-out
+-	3D print a phone stand for me	Making things, another tool

@@ -32,11 +32,15 @@ plugins/
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
+│   ├── TESTING.md
+│   ├── tests/
 │   └── skills/chompsaw-project-designer/
 ├── obsidian-skills/       # Working in an Obsidian vault
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
+│   ├── TESTING.md
+│   ├── tests/
 │   └── skills/obsidian-cli/
 ├── process-mining/        # Process mining event logs with the pmx CLI
 │   ├── plugin.json
@@ -50,6 +54,8 @@ plugins/
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
+│   ├── TESTING.md
+│   ├── tests/
 │   └── skills/new-python-project/
 ├── sdlc/                  # A change from intent.md to spec.md to plan.md
 │   ├── plugin.json
