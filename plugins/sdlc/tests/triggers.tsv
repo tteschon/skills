@@ -1,0 +1,14 @@
+# Trigger prompts for the sdlc plugin. Run with new-agent-skill's
+# scripts/trigger_test.py - see TESTING.md section 2.
+# skill<TAB>prompt<TAB>why
+write-intent	I've got an idea - customers keep calling to ask where their order is. Help me write it up.	An idea in plain words, no file named
+write-intent	Turn this Jira ticket into an intent.md	Names the artifact
+write-intent	The 5xx alert fired after the last deploy - capture it as an intent	An incident as the source
+write-spec	intent/order-tracking/intent.md was accepted. Write the spec.	The chain's next step
+write-spec	Apply our security and brand skills to this intent and tell me where they clash	Policy skills, no file named
+write-plan	Plan the implementation of intent/order-tracking/spec.md	The chain's next step
+write-plan	I changed the caching approach mid-build - update the plan	Drift, no file named
+-	Write a PRD for SSO support	No intent.md - product-management:write-spec is the PRD skill, and the two share a name
+-	Plan my week	"plan" without a change to build
+-	Fix the failing test in test_holds.py	A routine fix needs no chain
+-	Brainstorm names for the app	Brainstorming with no change request behind it
