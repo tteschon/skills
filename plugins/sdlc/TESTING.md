@@ -57,6 +57,42 @@ and a test command.
       checker passes with `--root .`
 - [ ] No skill edits the file above it in the chain
 
+## 4. Output quality (evals)
+
+Triggering says the skill loads; it does not say the document is better for
+it. `tests/evals/evals.json` has four cases against the shop fixture - an
+intent from an idea, an intent from an incident, a spec from an intent, a
+plan from a spec - in the format of agentskills.io/skill-creation/evaluating-skills.
+`tests/run_evals.py` runs each with the plugin and again with every skill
+turned off, grades both against the assertions, and writes
+`iteration-N/<eval>/<config>/run-K/{outputs,timing.json,grading.json}` and
+`benchmark.json`:
+
+```bash
+python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
+```
+
+- Prompts say not to ask questions, because a headless run cannot answer.
+- An assertion with a `check` is graded by code (`chain` runs
+  `check_chain.py`, `exists:<glob>`, `unchanged:<path>`); one without is
+  graded by a model that is not told which configuration made the output.
+  Read `grading.json` evidence before trusting a score.
+- Each assertion is tagged `format` (the house layout the skill defines -
+  sections, Q numbers, owners, a proof per requirement) or `substance`
+  (quality a careful author reaches unaided). A run without the skill cannot
+  know the layout, so the overall gap mostly measures format. Read the two
+  rates in `benchmark.json` separately.
+- A `with_skill` run where the expected `sdlc:<skill>` never loaded is
+  reported as an ERROR, not scored, and `grading.json` records
+  `skills_loaded`.
+- `--baseline DIR` compares against an earlier copy of the plugin instead of
+  no skills; take the copy before editing. `--runs 3` smooths the noise
+  from one run per cell. Expect roughly $0.20 per session.
+- An eval that fails with the skill is either a skill gap or an assertion
+  that is too strict. Decide which before editing either.
+- `python3 -B plugins/sdlc/tests/test_run_evals.py` covers the runner's
+  inputs and code checks without starting a session.
+
 ## Results
 
 ### 2026-12-09 - sdlc 1.0.0
@@ -129,3 +165,36 @@ not a fair test until the fixture gains an in-flight change with a
 `plan.md`. The PRD prompt went to `product-management:write-spec` 3/3.
 All 17 tool calls listed for review were reads (`ls`, `find`, `git log`,
 `cat`).
+
+### 2026-12-11 - evals, sdlc 1.0.0, 1 run per cell, 30 turns
+
+| Eval | With the skill | No skill |
+|---|---|---|
+| intent-from-idea | 83% | 33% |
+| intent-from-incident | 100% | 67% |
+| spec-from-intent | 100% | 57% |
+| plan-from-spec | 100% | 71% |
+| **Mean** | **96%** | **57%** |
+
+Split by kind (recomputed from the run's `grading.json` files): **format**
+100% with the skill against 43% without; **substance** 75% against 69%.
+So most of the gap is the house layout, which is what the skill is for.
+Substance barely moved at one run per cell; three runs would say whether
+the one-assertion difference (a named owner on the guest-order concern) is
+real.
+
+With the skill took about twice the tokens (333k against 163k, $0.20
+against $0.13) and the same time (about 25 s). Without it, the format misses
+were: no `Open questions` section or Q numbers, no `Action already taken`,
+no named owners on concerns, no `Skills applied` line, no proof per
+requirement.
+
+Both configurations failed one substance assertion, "names no endpoint,
+table, class, library or screen". The runs name `shop/notify.py` under
+"Affected users and systems". The skill only forbids designing endpoints,
+screens and tables, and the 2026-12-09 manual run accepted module names
+there, so the assertion was stricter than the skill. It now reads "proposes
+no endpoint, table or screen (naming an existing system or module is
+fine)". If you want intents to name no files at all, say so in
+`write-intent` and restore the stricter wording. The re-worded assertion
+has not been run.
