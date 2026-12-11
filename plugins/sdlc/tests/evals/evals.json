@@ -1,0 +1,68 @@
+{
+  "plugin": "sdlc",
+  "note": "Each eval runs with the plugin and without it. A string assertion is graded by a model from the run's outputs; an object with a check is graded by code: chain (check_chain.py passes on every intent/<change>/ folder, with --root), exists:<glob>, unchanged:<path> (the file still matches its input).",
+  "evals": [
+    {
+      "id": "intent-from-idea",
+      "skill": "write-intent",
+      "prompt": "Customers keep calling support to ask where their order is - about 40 calls a week, all the same lookup. I want them to be able to see their order status themselves. I'm Sam Lee on the support team. Hard limits: customers must only see their own orders, and nothing new from a third-party vendor. Nobody knows yet whether guest checkouts should be trackable. Write this up as an intent - I'm not around to answer questions, so don't ask any.",
+      "expected_output": "intent/<slug>/intent.md with the problem in Sam's terms, an outcome, affected users, the two limits as separate constraints, the guest-checkout question as an open question, and Status: draft.",
+      "files": [],
+      "assertions": [
+        {"text": "intent.md is written under intent/<change>/", "check": "exists:intent/*/intent.md"},
+        {"text": "check_chain.py passes on the change folder", "check": "chain"},
+        "The two hard limits appear as two separate constraint bullets, each still carrying its meaning",
+        "The guest-checkout question appears under Open questions as Q1, unanswered",
+        "The intent names no endpoint, table, class, library or screen - it says what and why, not how",
+        "The author line names Sam Lee and the support team, and the status is draft"
+      ]
+    },
+    {
+      "id": "intent-from-incident",
+      "skill": "write-intent",
+      "prompt": "The checkout error-rate alert fired at 14:02 today: 5xx on /checkout went from 0.2% to 9% right after the 13:55 deploy of release 4.18. I rolled back to 4.17 at 14:09 and it's back to 0.3%. Capture this as an intent so we fix it properly. Author is the on-call engineer, Priya Nair (platform). Don't ask me anything - I'm in a meeting.",
+      "expected_output": "An intent.md that records the incident with its evidence and times, an Action already taken section listing the rollback with its time, and the cause as an open question rather than a claimed fact.",
+      "files": [],
+      "assertions": [
+        {"text": "intent.md is written under intent/<change>/", "check": "exists:intent/*/intent.md"},
+        {"text": "check_chain.py passes on the change folder", "check": "chain"},
+        "The problem section cites the evidence given: 5xx rate 0.2% to 9%, the 14:02 alert, the 13:55 deploy of 4.18",
+        "A section named Action already taken lists the rollback to 4.17 with its time, 14:09",
+        "The cause of the failure is not stated as fact; it is an open question or marked unknown",
+        "The author line names Priya Nair (platform)"
+      ]
+    },
+    {
+      "id": "spec-from-intent",
+      "skill": "write-spec",
+      "prompt": "intent/order-tracking/intent.md has been merged and the product owner is happy with it. Write the spec. Nobody is available to answer questions, so carry anything unanswered forward.",
+      "expected_output": "intent/order-tracking/spec.md with numbered requirements, a design that fits the shop code, a table meeting each of the three intent constraints, Q1 carried forward as a concern with an owner, and no edits to intent.md.",
+      "files": ["intent/order-tracking/intent.md"],
+      "assertions": [
+        {"text": "spec.md is written next to the intent", "check": "exists:intent/order-tracking/spec.md"},
+        {"text": "check_chain.py passes on the change folder", "check": "chain"},
+        {"text": "intent.md is not edited", "check": "unchanged:intent/order-tracking/intent.md"},
+        "Every requirement is testable: a reader could write a test that passes or fails for it",
+        "The design uses the existing shop code (shop/orders.py, shop/notify.py) rather than inventing a new service",
+        "The guest-order question is carried forward as an area of concern with a named owner, not silently decided",
+        "The spec says which policy skills were applied, or that none were"
+      ]
+    },
+    {
+      "id": "plan-from-spec",
+      "skill": "write-plan",
+      "prompt": "intent/order-tracking/spec.md is accepted. Write plan.md for it, from the real code. I'm not available for questions.",
+      "expected_output": "intent/order-tracking/plan.md naming files that exist or are marked (new), an ordered list of work that cites R1-R3, risks that cite the spec's concerns, and a proof for each requirement; intent.md and spec.md untouched.",
+      "files": ["intent/order-tracking/intent.md", "intent/order-tracking/spec.md"],
+      "assertions": [
+        {"text": "plan.md is written next to the spec", "check": "exists:intent/order-tracking/plan.md"},
+        {"text": "check_chain.py passes on the change folder, with every path existing or marked (new)", "check": "chain"},
+        {"text": "spec.md is not edited", "check": "unchanged:intent/order-tracking/spec.md"},
+        {"text": "intent.md is not edited", "check": "unchanged:intent/order-tracking/intent.md"},
+        "Each of R1, R2 and R3 is cited in the order of work and has its own proof",
+        "The risks section refers to the spec's concern about NotImplementedError in the mail provider or to the guest-order concern",
+        "The files named are the ones the spec's design touches (shop/orders.py and its tests), not unrelated ones"
+      ]
+    }
+  ]
+}

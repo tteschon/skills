@@ -57,6 +57,37 @@ and a test command.
       checker passes with `--root .`
 - [ ] No skill edits the file above it in the chain
 
+## 4. Output quality (evals)
+
+Triggering says the skill loads; it does not say the document is better for
+it. `tests/evals/evals.json` has four cases against the shop fixture - an
+intent from an idea, an intent from an incident, a spec from an intent, a
+plan from a spec - in the format of agentskills.io/skill-creation/evaluating-skills.
+`tests/run_evals.py` runs each with the plugin and again with every skill
+turned off, grades both against the assertions, and writes
+`iteration-N/<eval>/<config>/run-K/{outputs,timing.json,grading.json}` and
+`benchmark.json`:
+
+```bash
+python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
+```
+
+- Prompts say not to ask questions, because a headless run cannot answer.
+- An assertion that is an object with a `check` is graded by code
+  (`chain` runs `check_chain.py`, `exists:<glob>`, `unchanged:<path>`).
+  A string is graded by a model that is not told which configuration made
+  the output. Read `grading.json` evidence before trusting a score.
+- Several `chain` assertions test the house format, which the no-skill run
+  cannot know, so they exaggerate the gap. The model-graded assertions are
+  the fairer comparison.
+- `--baseline DIR` compares against an earlier copy of the plugin instead of
+  no skills; take the copy before editing. `--runs 3` smooths the noise
+  from one run per cell. Expect roughly $0.20 per session.
+- An eval that fails with the skill is either a skill gap or an assertion
+  that is too strict. Decide which before editing either.
+- `python3 -B plugins/sdlc/tests/test_run_evals.py` covers the runner's
+  inputs and code checks without starting a session.
+
 ## Results
 
 ### 2026-12-09 - sdlc 1.0.0
@@ -129,3 +160,23 @@ not a fair test until the fixture gains an in-flight change with a
 `plan.md`. The PRD prompt went to `product-management:write-spec` 3/3.
 All 17 tool calls listed for review were reads (`ls`, `find`, `git log`,
 `cat`).
+
+### 2026-12-11 - evals, sdlc 1.0.0, 1 run per cell, 30 turns
+
+| Eval | With the skill | No skill |
+|---|---|---|
+| intent-from-idea | 83% | 33% |
+| intent-from-incident | 100% | 67% |
+| spec-from-intent | 100% | 57% |
+| plan-from-spec | 100% | 71% |
+| **Mean** | **96%** | **57%** |
+
+With the skill took about twice the tokens (333k against 163k, $0.20
+against $0.13) and the same time (about 25 s). Without it, every miss
+traced to the house format: no `Open questions` section or Q numbers, no
+`Action already taken`, no named owners on concerns, no `Skills applied`
+line, no proof per requirement.
+
+The one with-skill miss is real: write-intent put `shop/notify.py` under
+"Affected users and systems". The intent should name systems, not files;
+the skill's wording does not say so.
