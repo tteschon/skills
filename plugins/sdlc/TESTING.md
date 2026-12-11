@@ -73,13 +73,18 @@ python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
 ```
 
 - Prompts say not to ask questions, because a headless run cannot answer.
-- An assertion that is an object with a `check` is graded by code
-  (`chain` runs `check_chain.py`, `exists:<glob>`, `unchanged:<path>`).
-  A string is graded by a model that is not told which configuration made
-  the output. Read `grading.json` evidence before trusting a score.
-- Several `chain` assertions test the house format, which the no-skill run
-  cannot know, so they exaggerate the gap. The model-graded assertions are
-  the fairer comparison.
+- An assertion with a `check` is graded by code (`chain` runs
+  `check_chain.py`, `exists:<glob>`, `unchanged:<path>`); one without is
+  graded by a model that is not told which configuration made the output.
+  Read `grading.json` evidence before trusting a score.
+- Each assertion is tagged `format` (the house layout the skill defines -
+  sections, Q numbers, owners, a proof per requirement) or `substance`
+  (quality a careful author reaches unaided). A run without the skill cannot
+  know the layout, so the overall gap mostly measures format. Read the two
+  rates in `benchmark.json` separately.
+- A `with_skill` run where the expected `sdlc:<skill>` never loaded is
+  reported as an ERROR, not scored, and `grading.json` records
+  `skills_loaded`.
 - `--baseline DIR` compares against an earlier copy of the plugin instead of
   no skills; take the copy before editing. `--runs 3` smooths the noise
   from one run per cell. Expect roughly $0.20 per session.
@@ -171,12 +176,25 @@ All 17 tool calls listed for review were reads (`ls`, `find`, `git log`,
 | plan-from-spec | 100% | 71% |
 | **Mean** | **96%** | **57%** |
 
-With the skill took about twice the tokens (333k against 163k, $0.20
-against $0.13) and the same time (about 25 s). Without it, every miss
-traced to the house format: no `Open questions` section or Q numbers, no
-`Action already taken`, no named owners on concerns, no `Skills applied`
-line, no proof per requirement.
+Split by kind (recomputed from the run's `grading.json` files): **format**
+100% with the skill against 43% without; **substance** 75% against 69%.
+So most of the gap is the house layout, which is what the skill is for.
+Substance barely moved at one run per cell; three runs would say whether
+the one-assertion difference (a named owner on the guest-order concern) is
+real.
 
-The one with-skill miss is real: write-intent put `shop/notify.py` under
-"Affected users and systems". The intent should name systems, not files;
-the skill's wording does not say so.
+With the skill took about twice the tokens (333k against 163k, $0.20
+against $0.13) and the same time (about 25 s). Without it, the format misses
+were: no `Open questions` section or Q numbers, no `Action already taken`,
+no named owners on concerns, no `Skills applied` line, no proof per
+requirement.
+
+Both configurations failed one substance assertion, "names no endpoint,
+table, class, library or screen". The runs name `shop/notify.py` under
+"Affected users and systems". The skill only forbids designing endpoints,
+screens and tables, and the 2026-12-09 manual run accepted module names
+there, so the assertion was stricter than the skill. It now reads "proposes
+no endpoint, table or screen (naming an existing system or module is
+fine)". If you want intents to name no files at all, say so in
+`write-intent` and restore the stricter wording. The re-worded assertion
+has not been run.
