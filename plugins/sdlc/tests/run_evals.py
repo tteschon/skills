@@ -14,10 +14,14 @@ describes:
         grading.json   one entry per assertion: passed and evidence
     <workspace>/iteration-N/benchmark.json
 
-An assertion that is a string is graded by a model that sees the prompt,
-the run's final message and its changed files, and is not told which
-configuration produced them. An assertion that is an object with a `check`
-is graded by code:
+Every assertion has a kind. `format` is the house layout the skill defines,
+which a run without it cannot know; `substance` is quality a careful author
+would reach unaided. benchmark.json reports both, because the format gap
+alone overstates what the skill adds.
+
+An assertion with a `check` is graded by code; one without is graded by a
+model that sees the prompt, the run's final message and its changed files,
+and is not told which configuration produced them. Checks:
 
     chain             check_chain.py passes on every intent/<change>/ folder
     exists:<glob>     a file matching the glob was written
@@ -68,9 +72,13 @@ def load_evals(path, only):
         for key in ("prompt", "expected_output", "assertions"):
             if not e.get(key):
                 raise UsageError(f"{path}: eval {e['id']} has no {key}")
+        e["assertions"] = [{"text": a} if isinstance(a, str) else a
+                           for a in e["assertions"]]
         for a in e["assertions"]:
-            if isinstance(a, dict) and not (a.get("text") and a.get("check")):
-                raise UsageError(f"{path}: eval {e['id']}: a check needs text and check")
+            if not a.get("text") or a.get("kind", "substance") not in (
+                    "format", "substance"):
+                raise UsageError(f"{path}: eval {e['id']}: each assertion needs "
+                                 "text, and kind format or substance")
     if only:
         missing = [i for i in only if i not in ids]
         if missing:
@@ -158,7 +166,7 @@ def parse_stream(lines):
     return run
 
 
-def judge_session(run, config, args):
+def judge_session(run, config, args, skill):
     """None when the run is usable, else why it is not."""
     if not run["init"]:
         return "no session started"
@@ -171,6 +179,10 @@ def judge_session(run, config, args):
         got = run["plugin_path"]
         if not got or os.path.realpath(got) != os.path.realpath(want):
             return f"plugin loaded from {got}, not {want}"
+        if not any(s == f"{PLUGIN}:{skill}" for s in run["loaded"]):
+            return (f"{PLUGIN}:{skill} never loaded, so this run measured "
+                    "no skill; loaded: " + (", ".join(
+                        s for s in run["loaded"] if s) or "nothing"))
     return None
 
 
@@ -217,7 +229,7 @@ def execute(args, ev, config, flags, n, run_dir):
         changed = collect_outputs(work, before, out_dir)
         with open(os.path.join(out_dir, "response.md"), "w", encoding="utf-8") as f:
             f.write(run["result"] or "")
-        problem = judge_session(run, config, args)
+        problem = judge_session(run, config, args, ev.get("skill"))
         u = run["usage"]
         timing = {
             "total_tokens": sum(u.get(k, 0) for k in (
@@ -311,10 +323,10 @@ def grade(args, ev, work, before, changed, run):
     results = [None] * len(ev["assertions"])
     model = []
     for i, a in enumerate(ev["assertions"]):
-        if isinstance(a, dict):
+        if a.get("check"):
             ok, why = code_check(args, ev, a, work)
-            results[i] = {"text": a["text"], "passed": ok, "evidence": why,
-                          "graded_by": "code"}
+            results[i] = {"text": a["text"], "kind": a.get("kind", "substance"),
+                          "passed": ok, "evidence": why, "graded_by": "code"}
         else:
             model.append(i)
     if model:
@@ -329,11 +341,13 @@ def grade(args, ev, work, before, changed, run):
             if total > 40000:
                 break
             files.append((rel, body))
-        texts = [ev["assertions"][i] for i in model]
+        texts = [ev["assertions"][i]["text"] for i in model]
         graded = ask_grader(args, ev, run["result"], files, texts)
         for k, i in enumerate(model):
             ok, why = graded[k] if graded else (False, "grader reply unreadable")
-            results[i] = {"text": ev["assertions"][i], "passed": ok and bool(graded),
+            results[i] = {"text": ev["assertions"][i]["text"],
+                          "kind": ev["assertions"][i].get("kind", "substance"),
+                          "passed": ok and bool(graded),
                           "evidence": why, "graded_by": "model" if graded else "failed"}
     return results
 
@@ -345,9 +359,16 @@ def summarise(runs, cfg_names):
     for cfg in cfg_names:
         mine = [r for r in runs if r["config"] == cfg and not r["problem"]]
         rates = [mean(x["passed"] for x in r["results"]) for r in mine]
+
+        def by_kind(kind):
+            xs = [mean(x["passed"] for x in r["results"] if x["kind"] == kind)
+                  for r in mine if any(x["kind"] == kind for x in r["results"])]
+            return round(mean(xs), 3) if xs else None
         bench["configs"][cfg] = {
             "runs": len(mine),
             "pass_rate": round(mean(rates), 3) if rates else None,
+            "format_pass_rate": by_kind("format"),
+            "substance_pass_rate": by_kind("substance"),
             "mean_total_tokens": round(mean(r["timing"]["total_tokens"] for r in mine)) if mine else None,
             "mean_duration_s": round(mean(r["timing"]["duration_ms"] for r in mine) / 1000, 1) if mine else None,
             "mean_cost_usd": round(mean(r["timing"]["cost_usd"] for r in mine), 3) if mine else None}
@@ -366,7 +387,8 @@ def print_report(runs, evals, cfg_names, bench):
     print()
     for cfg in cfg_names:
         b = bench["configs"][cfg]
-        print(f"{cfg:14} pass {b['pass_rate']}  tokens {b['mean_total_tokens']}  "
+        print(f"{cfg:14} pass {b['pass_rate']} (format {b['format_pass_rate']}, "
+              f"substance {b['substance_pass_rate']})  tokens {b['mean_total_tokens']}  "
               f"{b['mean_duration_s']}s  ${b['mean_cost_usd']}")
     for r in runs:
         if r["problem"]:
@@ -444,9 +466,10 @@ def main(argv=None):
             r = {"eval": ev["id"], "config": cfg, "n": n, "dir": d,
                  "problem": "grader timed out", "timing": {}, "results": [],
                  "loaded": [], "ran_out_of_turns": False}
-        if not r["problem"]:
+        if r["timing"]:
             with open(os.path.join(d, "grading.json"), "w") as f:
-                json.dump({"assertion_results": r["results"]}, f, indent=2)
+                json.dump({"skills_loaded": r["loaded"], "problem": r["problem"],
+                           "assertion_results": r["results"]}, f, indent=2)
         print(f"  done {ev['id']}/{cfg}/run-{n}", flush=True)
         return r
 
@@ -459,9 +482,9 @@ def main(argv=None):
 
     names = [c for c, _ in cfgs]
     bench = summarise(runs, names)
-    bench["delta_pass_rate"] = (
-        round(bench["configs"][names[0]]["pass_rate"] - bench["configs"][names[1]]["pass_rate"], 3)
-        if all(bench["configs"][c]["pass_rate"] is not None for c in names) else None)
+    for key in ("pass_rate", "format_pass_rate", "substance_pass_rate"):
+        a, b = (bench["configs"][c][key] for c in names)
+        bench["delta_" + key] = round(a - b, 3) if None not in (a, b) else None
     with open(os.path.join(it, "benchmark.json"), "w") as f:
         json.dump(bench, f, indent=2)
     print_report(runs, evals, names, bench)

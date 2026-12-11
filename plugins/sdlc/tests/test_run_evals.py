@@ -66,12 +66,20 @@ class Stream(unittest.TestCase):
     def test_baseline_with_a_skill_available_is_not_usable(self):
         run = {"init": True, "error": None, "turns_out": False,
                "skills": ["sdlc:write-spec"], "plugin_path": None}
-        self.assertIn("still available", r.judge_session(run, "without_skill", args()))
+        self.assertIn("still available", r.judge_session(run, "without_skill", args(), "write-spec"))
 
     def test_plugin_from_another_path_is_not_usable(self):
         run = {"init": True, "error": None, "turns_out": False,
-               "skills": [], "plugin_path": "/somewhere/else"}
-        self.assertIn("not", r.judge_session(run, "with_skill", args()))
+               "skills": [], "plugin_path": "/somewhere/else", "loaded": []}
+        self.assertIn("not", r.judge_session(run, "with_skill", args(), "write-spec"))
+
+    def test_with_skill_run_that_never_loaded_the_skill_is_not_usable(self):
+        run = {"init": True, "error": None, "turns_out": False, "skills": [],
+               "plugin_path": PLUGIN_DIR, "loaded": ["sdlc:write-intent"]}
+        why = r.judge_session(run, "with_skill", args(), "write-spec")
+        self.assertIn("never loaded", why)
+        run["loaded"].append("sdlc:write-spec")
+        self.assertIsNone(r.judge_session(run, "with_skill", args(), "write-spec"))
 
 
 class Checks(unittest.TestCase):
