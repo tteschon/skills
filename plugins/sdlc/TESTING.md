@@ -109,8 +109,27 @@ python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
 
 ### sdlc 1.2.0
 
-Checker tests only. `review-build`'s trigger prompts, Execution items and
-eval have not been run.
+`review-build`'s trigger prompts and Execution items have not been run.
+
+**Eval `review-planted-build`**, 2026-12-29, 3 runs per cell, all on
+claude-opus-5-5, at commit 6f9acac:
+
+| | With the skill | No skill |
+|---|---|---|
+| Overall | 100% | 89% |
+| Substance | 100% | 100% |
+| Format | 100% | 50% |
+| Mean time | 83 s | 41 s |
+| Mean cost per session, grading excluded | $0.80 | $0.46 |
+
+Every run, with or without the skill, found all three planted problems and
+edited nothing. So this eval shows no gain in detection: the skill adds a
+verdict and a code location for every requirement, which no run without it
+gave. The planted problems are too easy to tell more; a harder case is needed.
+
+In all three skill runs the first call to the check scripts was blocked,
+because the script path was in a shell variable. Step 1 now says to write
+the path out. That wording has not been run.
 
 ### sdlc 1.1.0
 

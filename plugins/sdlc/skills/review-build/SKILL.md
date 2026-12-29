@@ -36,7 +36,9 @@ the tests and build scripts do and ask before running them.
 
 ## Step 1 - Run the two checks
 
-From the repo root:
+From the repo root, with the full path written out in each command. A path
+held in a shell variable does not match a `python3` permission rule, and the
+command is blocked:
 
 ```bash
 python3 -B <this skill's directory>/scripts/check_chain.py <change folder> --root .
