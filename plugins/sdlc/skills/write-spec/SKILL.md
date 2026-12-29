@@ -32,9 +32,17 @@ you do not.
    the intent names. A design that ignores what exists is a rewrite.
 4. **Load the policy skills.** Look through the available skills for
    security, privacy, compliance, brand, UX, accessibility and API
-   standards, and load each one that applies to this change. Record them
-   on the `Skills applied:` line. With none installed, write
+   standards, and load each one that applies to this change. Record each
+   with its version on the `Skills applied:` line: the `version` in its
+   plugin manifest or frontmatter, else the short hash of the last commit to
+   its `SKILL.md`, else `(unversioned)`. With none installed, write
    `Skills applied: none` - do not invent the organization's policy.
+5. **Classify the risk.** Use the organization's own definition, from
+   `CLAUDE.md` or a policy skill. With none, `higher` means the change
+   touches sign-in or permissions, personal data, payments, a data
+   migration or a public API, or cannot be rolled back; anything else is
+   `routine`. Unsure is `higher`. For `higher`, name the technical lead the
+   product owner should consult, by role if you have no name.
 
 When running non-interactively (a job fired by the intent's merge), ask
 nothing: each thing you would have asked becomes an area of concern.
@@ -89,7 +97,8 @@ Order them by how much they could change the design.
 ```markdown
 # Spec: <same change name as the intent>
 From: intent.md (<author>). Status: ready for product owner review.
-Skills applied: <skill names, or none>.
+Skills applied: <skill name> <version>, <skill name> (unversioned) - or none.
+Risk: <routine, or higher> - <why>. Consult: <technical lead, if higher>.
 
 ## Requirements
 - R1. ...
@@ -107,7 +116,15 @@ Skills applied: <skill names, or none>.
 
 ## Areas of concern
 1. <finding>. Owner: <role or team>.
+
+## Prompt
+> <the request that produced this spec, verbatim>
 ```
+
+**Prompt** is the audit record of what you were asked: the message that
+asked for the spec, plus any later instruction that changed it, each line
+quoted with `>`. In a job, it is the job's prompt. Replace a credential or
+personal detail with `[redacted]`.
 
 Write `None.` under Open questions or Areas of concern when there are none.
 
@@ -118,8 +135,9 @@ python3 -B <this skill's directory>/scripts/check_chain.py <change folder>
 ```
 
 It checks the spec's sections and numbering, that every concern a citation
-names exists and has an owner, and that each intent constraint and question
-reappears. Fix every FAIL and re-run. A WARN for a constraint or question
+names exists and has an owner, that each intent constraint and question
+reappears with something that meets or answers it, and that the skill
+versions, risk and prompt are recorded. Fix every FAIL and re-run. A WARN for a constraint or question
 not carried usually means a paraphrase - copy the intent's text. Do not
 report the spec as ready with a FAIL in the transcript.
 
@@ -127,7 +145,8 @@ report the spec as ready with a FAIL in the transcript.
 
 Give the path, the requirement count, and each concern with its owner - the
 product owner resolves those with the owners before engineering sees the
-spec. Next step: the product owner accepts it, then `write-plan`.
+spec. Give the risk and why; if it is higher, say the product owner should
+consult the technical lead named on the `Risk:` line before accepting. Next step: the product owner accepts it, then `write-plan`.
 
 ## Gotchas
 
@@ -151,7 +170,8 @@ spec. Next step: the product owner accepts it, then `write-plan`.
 ```markdown
 # Spec: patrons see their place in the holds queue
 From: intent.md (M. Okafor, circulation services). Status: ready for product owner review.
-Skills applied: patron-privacy, app-ux, library-voice.
+Skills applied: patron-privacy 1.4.0, app-ux 2.1.0, library-voice (unversioned).
+Risk: higher - returns data derived from patron records. Consult: app team technical lead.
 
 ## Requirements
 - R1. A signed-in patron sees, for each open hold, their queue position and a wait range in weeks.
@@ -176,4 +196,7 @@ Skills applied: patron-privacy, app-ux, library-voice.
 1. Hiding the wait for some items needs a per-item flag nobody maintains today. Left out of R1. Owner: circulation services.
 2. app-ux says every estimate shows a date; library-voice says never to promise a date for a hold. I cannot satisfy both. Proposed: show "about 2-4 weeks", never a date. Owner: communications.
 3. The library management system allows 10 requests a second. The 15-minute cache should hold, but nobody has load tested it. Owner: systems team.
+
+## Prompt
+> intent/holds-queue-position/intent.md was accepted. Write the spec, apply our privacy, UX and voice skills, and flag anything you cannot satisfy.
 ```
