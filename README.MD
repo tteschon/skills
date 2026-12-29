@@ -57,7 +57,7 @@ plugins/
 │   ├── TESTING.md
 │   ├── tests/
 │   └── skills/new-python-project/
-├── sdlc/                  # A change from intent.md to spec.md to plan.md
+├── sdlc/                  # A change from intent.md to spec.md to plan.md, then its review
 │   ├── plugin.json
 │   ├── .codex-plugin/plugin.json
 │   ├── .claude-plugin/plugin.json
@@ -66,7 +66,8 @@ plugins/
 │   └── skills/
 │       ├── write-intent/
 │       ├── write-spec/
-│       └── write-plan/
+│       ├── write-plan/
+│       └── review-build/
 └── weather/               # US weather from the National Weather Service
     ├── plugin.json
     ├── .codex-plugin/plugin.json

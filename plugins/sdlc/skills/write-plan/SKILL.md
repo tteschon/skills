@@ -122,12 +122,13 @@ approver approves, the plan is committed - commit it yourself only if asked
 - and implementation starts. If the risk is higher and only the engineer has
 approved, stop here and say whose approval is outstanding, even when plan
 mode has just been accepted. With a plan this specific the build is often one pass.
+After it, `review-build` checks the code against the spec and this plan.
 
 ## When the build departs from the plan
 
 It will. Update `plan.md` in the same commit as the code that departs - a
 new file in Files that change, a reordered step, a risk that turned out
-real. The PR review checks the diff against the committed plan, so a plan
+real. `review-build` checks the diff against the committed plan, so a plan
 that is not updated turns an honest change into a finding. If the change
 means a requirement cannot be met as written, stop: that is a spec
 change for the product owner, not a plan edit.

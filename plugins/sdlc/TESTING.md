@@ -2,20 +2,23 @@
 
 Three things can break independently, so test them separately.
 
-## 1. The checker
+## 1. The checkers
 
 ```bash
 python3 -B plugins/sdlc/tests/test_check_chain.py
 /usr/bin/python3 -B plugins/sdlc/tests/test_check_chain.py
+python3 -B plugins/sdlc/tests/test_check_diff.py
 ```
+
+`test_check_diff.py` covers `review-build`'s comparison of the changed files
+with the plan, in throwaway git repos.
 
 Covers every FAIL and WARN the checker prints, and the formats the playbook
 itself uses - constraints as a paragraph of sentences, an unnumbered
 question, an extra `## Action already taken` section. The fixture is the
 chain each `SKILL.md` shows under "Complete example", so an example that
 drifts from what the checker enforces fails here. It also fails if the
-three copies of `check_chain.py` differ: edit one, copy it to the other
-two. Run with `-B` so no `__pycache__` lands in the plugin, and with the
+four copies of `check_chain.py` differ: edit one, copy it to the others. Run with `-B` so no `__pycache__` lands in the plugin, and with the
 system Python too, because the skills promise 3.9.
 
 ## 2. Triggering
@@ -59,13 +62,16 @@ and a test command.
 - [ ] The spec quotes the prompt and gives each policy skill a version
 - [ ] On a higher-risk change, the spec names a technical lead to consult,
       and write-plan stops after writing `plan.md` until the approver accepts
+- [ ] review-build gives every requirement a verdict, runs the plan's proofs,
+      and leaves every file as it found it
+- [ ] review-build finds a requirement that is broken while its tests pass
 
 ## 4. Output quality (evals)
 
 Triggering says the skill loads; it does not say the document is better for
-it. `tests/evals/evals.json` has four cases against the shop fixture - an
+it. `tests/evals/evals.json` has five cases against the shop fixture - an
 intent from an idea, an intent from an incident, a spec from an intent, a
-plan from a spec - in the format of agentskills.io/skill-creation/evaluating-skills.
+plan from a spec, a review of a finished build - in the format of agentskills.io/skill-creation/evaluating-skills.
 `tests/run_evals.py` runs each with the plugin and again with every skill
 turned off, grades both against the assertions, and writes
 `iteration-N/<eval>/<config>/run-K/{outputs,timing.json,grading.json}` and
@@ -75,6 +81,9 @@ turned off, grades both against the assertions, and writes
 python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
 ```
 
+- The review case copies `tests/evals/changes/` over the fixture after its
+  first commit, so there is a diff to review. Its tests pass, but R2 is
+  broken, the R3 test proves nothing, and `shop/export.py` is unplanned.
 - Prompts say not to ask questions, because a headless run cannot answer.
 - An assertion with a `check` is graded by code (`chain` runs
   `check_chain.py`, `exists:<glob>`, `unchanged:<path>`); one without is
@@ -97,6 +106,11 @@ python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
   inputs and code checks without starting a session.
 
 ## Results
+
+### sdlc 1.2.0
+
+Checker tests only. `review-build`'s trigger prompts, Execution items and
+eval have not been run.
 
 ### sdlc 1.1.0
 

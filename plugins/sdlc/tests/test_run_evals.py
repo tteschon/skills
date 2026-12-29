@@ -33,6 +33,8 @@ class EvalFile(unittest.TestCase):
         for ev in evals:
             for rel in ev["files"]:
                 self.assertTrue(os.path.isfile(os.path.join(FILES, rel)), rel)
+            for rel in ev.get("changes", []):
+                self.assertTrue(os.path.isfile(os.path.join(r.CHANGES, rel)), rel)
 
     def test_unknown_id_is_a_usage_error(self):
         with self.assertRaises(r.UsageError):
