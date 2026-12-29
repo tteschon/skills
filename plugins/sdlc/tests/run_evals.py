@@ -50,9 +50,10 @@ from concurrent.futures import ThreadPoolExecutor
 from statistics import mean
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+CHANGES = os.path.join(HERE, "evals", "changes")
 PLUGIN = "sdlc"
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".DS_Store"}
-ALLOWED = "Bash(python3:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*)"
+ALLOWED = "Bash(python3:*),Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(uvx pytest:*)"
 
 
 class UsageError(Exception):
@@ -133,6 +134,13 @@ def make_workdir(args, ev, work):
     for cmd in (["git", "init", "-q", "-b", "main"], ["git", "add", "-A"],
                 ["git", *ident, "commit", "-qm", "Fixture"]):
         subprocess.run(cmd, cwd=work, check=True, capture_output=True)
+    # A review eval needs a diff, so its changes land after the commit.
+    for rel in ev.get("changes") or []:
+        src = os.path.join(CHANGES, rel)
+        if not os.path.isfile(src):
+            raise UsageError(f"eval {ev['id']}: change file {src} does not exist")
+        os.makedirs(os.path.dirname(os.path.join(work, rel)), exist_ok=True)
+        shutil.copy(src, os.path.join(work, rel))
 
 
 def parse_stream(lines):

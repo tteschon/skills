@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 SKILLS = Path(__file__).parents[1] / "skills"
-COPIES = [SKILLS / s / "scripts/check_chain.py" for s in ("write-intent", "write-spec", "write-plan")]
+COPIES = [SKILLS / s / "scripts/check_chain.py" for s in ("write-intent", "write-spec", "write-plan", "review-build")]
 
 spec = importlib.util.spec_from_file_location("check_chain", COPIES[0])
 cc = importlib.util.module_from_spec(spec)

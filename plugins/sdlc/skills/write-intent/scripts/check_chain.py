@@ -12,7 +12,7 @@ FAIL, 2 on a usage error. With --root, paths under "Files that change" in
 plan.md must exist there unless marked (new).
 
 This file is copied byte-for-byte into each sdlc skill so that every skill
-works when installed alone. Edit all three copies together.
+works when installed alone. Edit every copy together.
 Stdlib only; runs on Python 3.9 and later.
 """
 
@@ -112,6 +112,19 @@ def numbered(body):
             out[current] = m.group(2)
         elif current is not None and ln.strip():
             out[current] += " " + ln.strip()
+    return out
+
+
+def planned_files(body):
+    """(path, marked new) for each entry under 'Files that change'."""
+    out = []
+    for entry in re.split(r",|\n", body):
+        entry = ITEM_START.sub("", entry).strip().strip("`")
+        if not entry:
+            continue
+        path = entry.split()[0].strip("`")
+        if "/" in path or re.search(r"\.\w+$", path):
+            out.append((path, "(new)" in entry))
     return out
 
 
@@ -290,15 +303,8 @@ def check_plan(text, spec, root, rep):
         for n in sorted(concern_refs(text) - spec["concerns"]):
             rep.fail(f"plan.md: cites concern {n}, which spec.md does not define")
     if root is not None:
-        body = sections.get("files that change", "")
-        for entry in re.split(r",|\n", body):
-            entry = ITEM_START.sub("", entry).strip().strip("`")
-            if not entry:
-                continue
-            path = entry.split()[0].strip("`")
-            if "/" not in path and not re.search(r"\.\w+$", path):
-                continue
-            if "(new)" not in entry and not (root / path).exists():
+        for path, new in planned_files(sections.get("files that change", "")):
+            if not new and not (root / path).exists():
                 rep.fail(f"plan.md: {path} does not exist under {root} - mark it (new) if it is")
 
 

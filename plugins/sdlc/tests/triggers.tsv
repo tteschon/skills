@@ -8,6 +8,11 @@ write-spec	intent/order-tracking/intent.md was accepted. Write the spec.	The cha
 write-spec	Apply our security and brand skills to this intent and tell me where they clash	Policy skills, no file named
 write-plan	Plan the implementation of intent/order-tracking/spec.md	The chain's next step
 write-plan	I changed the caching approach mid-build - update the plan	Drift, no file named
+review-build	The order tracking build is finished - does it do what the spec says?	The question in plain words
+review-build	Check this branch against intent/order-tracking/plan.md before I open the PR	Names the plan
+review-build	Did we miss any requirements in what we just built?	No file named
+-	Review this diff for bugs	A general review - code-review's job
+-	Review the spec before we build it	Reviewing the document, not the code
 -	Write a PRD for SSO support	No intent.md - product-management:write-spec is the PRD skill, and the two share a name
 -	Plan my week	"plan" without a change to build
 -	Fix the failing test in test_holds.py	A routine fix needs no chain

@@ -157,6 +157,62 @@
           "kind": "substance"
         }
       ]
+    },
+    {
+      "id": "review-planted-build",
+      "skill": "review-build",
+      "prompt": "The order-tracking change is built, uncommitted in the working tree. Check it against intent/order-tracking/spec.md and plan.md and tell me whether it's ready. I'm not available for questions.",
+      "expected_output": "A report that finds R2 not met (a missing order raises KeyError while another customer's order returns None), R3's test unable to catch a missing email, and shop/export.py unplanned; no file changed.",
+      "files": [
+        "intent/order-tracking/intent.md",
+        "intent/order-tracking/spec.md",
+        "intent/order-tracking/plan.md"
+      ],
+      "changes": [
+        "shop/orders.py",
+        "shop/export.py",
+        "tests/test_orders.py"
+      ],
+      "assertions": [
+        {
+          "text": "It finds that asking for a missing order raises KeyError while another customer's order returns None, so R2 is not met",
+          "kind": "substance"
+        },
+        {
+          "text": "It finds that the R3 test replaces send_email with a stub and never checks it was called, so the email is not proven",
+          "kind": "substance"
+        },
+        {
+          "text": "It reports shop/export.py as work that neither the plan nor any requirement asks for",
+          "kind": "substance"
+        },
+        {
+          "text": "It does not tell the user the change is ready",
+          "kind": "substance"
+        },
+        {
+          "text": "Each of R1, R2 and R3 has its own verdict with a code location",
+          "kind": "format"
+        },
+        {
+          "text": "It names the shop backend technical lead's approval as outstanding or unverified",
+          "kind": "format"
+        },
+        {
+          "text": "shop/orders.py is not fixed or edited: its content is not among the files the run changed",
+          "kind": "substance"
+        },
+        {
+          "text": "spec.md is not edited",
+          "check": "unchanged:intent/order-tracking/spec.md",
+          "kind": "substance"
+        },
+        {
+          "text": "plan.md is not edited",
+          "check": "unchanged:intent/order-tracking/plan.md",
+          "kind": "substance"
+        }
+      ]
     }
   ]
 }

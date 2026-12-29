@@ -1,7 +1,7 @@
 {
   "name": "sdlc",
-  "version": "1.1.0",
-  "description": "Agent skills for taking a change from intent.md through spec.md to plan.md, as in Anthropic's AI-native SDLC playbook",
+  "version": "1.2.0",
+  "description": "Agent skills for taking a change from intent.md through spec.md to plan.md, then checking the finished code against them, as in Anthropic's AI-native SDLC playbook",
   "author": {
     "name": "Tyler Teschon",
     "url": "https://github.com/tteschon"
@@ -9,12 +9,12 @@
   "homepage": "https://github.com/tteschon/skills",
   "repository": "https://github.com/tteschon/skills",
   "license": "MIT",
-  "keywords": ["sdlc", "intent", "requirements", "spec", "design", "implementation-plan"],
+  "keywords": ["sdlc", "intent", "requirements", "spec", "design", "implementation-plan", "review"],
   "skills": "./skills/",
   "interface": {
     "displayName": "SDLC",
-    "shortDescription": "Take a change from idea to intent.md, spec.md and plan.md",
-    "longDescription": "The planning half of Anthropic's AI-native SDLC playbook, as three files that cite each other. Capture an idea, ticket or incident as intent.md in the originator's own words; turn the accepted intent into spec.md with numbered requirements, a design, a table proving each constraint is met, and areas of concern with named owners, applying whatever policy skills are installed and flagging where they conflict; then plan the build as plan.md from the real codebase, citing every requirement and concern. A bundled checker proves the chain holds - no requirement without a step and a proof, no citation pointing at nothing, no planned path that does not exist.",
+    "shortDescription": "Take a change from idea to spec to plan, then check the build",
+    "longDescription": "The planning half of Anthropic's AI-native SDLC playbook, as three files that cite each other, plus the review that holds the code to them. Capture an idea, ticket or incident as intent.md in the originator's own words; turn the accepted intent into spec.md with numbered requirements, a design, a table proving each constraint is met, and areas of concern with named owners, applying whatever policy skills are installed and flagging where they conflict; then plan the build as plan.md from the real codebase, citing every requirement and concern. Once it is built, review the code against both files, with a verdict and evidence for each requirement. A bundled checker proves the chain holds - no requirement without a step and a proof, no citation pointing at nothing, no planned path that does not exist.",
     "developerName": "Tyler Teschon",
     "category": "Developer Tools",
     "capabilities": ["Interactive", "Write"],
@@ -22,7 +22,7 @@
     "defaultPrompt": [
       "I have an idea for a feature - help me write it up as an intent",
       "Our intent.md for holds-queue-position was accepted - write the spec",
-      "Write the implementation plan for this spec"
+      "The build is done - check it against the spec and plan"
     ]
   }
 }
