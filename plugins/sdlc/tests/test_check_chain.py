@@ -82,7 +82,40 @@ class Failures(unittest.TestCase):
     def test_requirement_the_plan_never_cites(self):
         files = edit("plan.md", "15 minutes in catalog-api (R3).", "15 minutes in catalog-api.")
         files["plan.md"] = files["plan.md"].replace("(R3)", "")
-        self.assertFails(files, "R3 is never cited")
+        self.assertFails(files, "no step under 'Order of work' cites R3")
+        self.assertFails(files, "nothing under 'Proof' cites R3")
+
+    def test_requirement_cited_only_under_risks(self):
+        files = edit("plan.md", "15 minutes in catalog-api (R3).", "15 minutes in catalog-api.")
+        files["plan.md"] = files["plan.md"].replace("(R3)", "").replace("## Risks\n", "## Risks\nR3 is hard. ")
+        self.assertFails(files, "nothing under 'Proof' cites R3")
+
+    def test_requirement_with_a_step_but_no_proof(self):
+        code, out = run(edit("plan.md", "the library system (R3);", "the library system;"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("nothing under 'Proof' cites R3", out)
+        self.assertNotIn("Order of work", out)
+
+    def test_constraint_with_nothing_meeting_it(self):
+        old = "| The current card session. No new login or role. |"
+        self.assertFails(edit("spec.md", old, "| |"), "nothing meets the constraint")
+        self.assertFails(edit("spec.md", old, ""), "nothing meets the constraint")
+
+    def test_constraint_not_met_without_a_concern(self):
+        old = "The current card session. No new login or role."
+        self.assertFails(edit("spec.md", old, "Not met."), "cites no concern")
+        code, out = run(edit("spec.md", old, "Not met - see concern 1"))
+        self.assertEqual(code, 0, out)
+
+    def test_question_repeated_without_an_answer(self):
+        answer = " Not answered. Carried forward as concern 1."
+        self.assertFails(edit("spec.md", answer, ""), "Q1 has no answer")
+        files = edit("spec.md", "Should staff be able to hide the wait for rare or reference items?" + answer,
+                     "Can staff hide it?")
+        self.assertFails(files, "Q1 has no answer")
+
+    def test_plan_lowers_the_risk(self):
+        self.assertFails(edit("plan.md", "Risk: higher", "Risk: routine"), "never lower it")
 
     def test_plan_cites_an_undefined_requirement(self):
         self.assertFails(edit("plan.md", "(R1, R2).", "(R1, R2, R9)."), "cites R9")
@@ -149,8 +182,25 @@ class Warnings(unittest.TestCase):
         self.assertWarnsOnly(edit("plan.md", "# Plan: ", "# Implementation: "), "title should read '# Plan:")
 
     def test_spec_without_skills_applied(self):
-        self.assertWarnsOnly(edit("spec.md", "Skills applied: patron-privacy, app-ux, library-voice.\n", ""),
+        self.assertWarnsOnly(edit("spec.md", "Skills applied: patron-privacy 1.4.0, app-ux 2.1.0, library-voice (unversioned).\n", ""),
                              "no 'Skills applied:' line")
+
+    def test_skill_without_a_version(self):
+        self.assertWarnsOnly(edit("spec.md", "app-ux 2.1.0", "app-ux"), "skill 'app-ux' has no version")
+
+    def test_spec_without_a_prompt(self):
+        self.assertWarnsOnly(edit("spec.md", "## Prompt", "## Notes"), "no '## Prompt' section")
+
+    def test_missing_risk_line(self):
+        self.assertWarnsOnly(edit("spec.md", "Risk: higher", "Danger: higher"), "spec.md: no 'Risk:")
+        self.assertWarnsOnly(edit("plan.md", "Risk: higher", "Danger: higher"), "plan.md: no 'Risk:")
+
+    def test_higher_risk_names_nobody(self):
+        self.assertWarnsOnly(edit("spec.md", " Consult: app team technical lead.", ""), "no 'Consult:'")
+        self.assertWarnsOnly(edit("plan.md", " Approver: app team technical lead.", ""), "no 'Approver:'")
+
+    def test_manual_proof(self):
+        self.assertWarnsOnly(edit("plan.md", "## Proof\n", "## Proof\nManually verify R1. "), "manual check")
 
     def test_requirement_numbering_gap(self):
         files = edit("spec.md", "- R3. What", "- R4. What")
@@ -179,6 +229,20 @@ class Formats(unittest.TestCase):
         files["intent.md"] = files["intent.md"].replace("- Q1. Should", "Should")
         files["spec.md"] = files["spec.md"].replace("- Q1. Should", "- Should")
         code, out = run(files)
+        self.assertEqual((code, out.splitlines()[-1]), (0, "PASS"), out)
+
+    def test_requirement_range(self):
+        files = edit("plan.md", "covers R1 and fails on any field beyond the three in R2;", "covers R1-R3;")
+        files["plan.md"] = files["plan.md"].replace("the library system (R3);", "the library system;")
+        code, out = run(files)
+        self.assertEqual((code, out.splitlines()[-1]), (0, "PASS"), out)
+
+    def test_answer_on_a_nested_bullet(self):
+        code, out = run(edit("spec.md", "items? Not answered.", "items?\n  - Not answered."))
+        self.assertEqual((code, out.splitlines()[-1]), (0, "PASS"), out)
+
+    def test_quoted_prompt_is_not_a_citation(self):
+        code, out = run(edit("spec.md", "## Prompt\n", "## Prompt\n> Last time concern 9 was missed.\n"))
         self.assertEqual((code, out.splitlines()[-1]), (0, "PASS"), out)
 
     def test_extra_sections_are_allowed(self):

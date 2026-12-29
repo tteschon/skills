@@ -13,8 +13,9 @@ is the last file of the intent -> spec -> plan chain from Anthropic's
 AI-native SDLC playbook.
 
 Done means an engineer who never saw this conversation could implement the
-change from the plan alone, `scripts/check_chain.py` passes, and the
-engineer has approved it.
+change from the plan alone, `scripts/check_chain.py` passes, and its
+approver has approved it: the engineer for a routine change, a tech lead or
+architect for a higher-risk one.
 
 ## Before you start
 
@@ -27,6 +28,12 @@ engineer has approved it.
 
 Read `CLAUDE.md` for the build, test and lint commands - the Proof section
 uses them.
+
+**Carry the risk.** Copy `Risk:` from the spec. If the spec has none, use
+the organization's definition, or call it `higher` when the change touches
+sign-in or permissions, personal data, payments, a data migration or a
+public API, or cannot be rolled back. Raise it if the code shows more risk
+than the spec saw; never lower it - that is the product owner's call.
 
 **In Claude Code plan mode, files cannot be written until the plan is
 accepted.** Draft `plan.md` as the plan you present. Writing it beside `spec.md`
@@ -70,12 +77,15 @@ not proof.
 Before presenting the plan, answer three questions in the conversation:
 what could this break, which step is most likely to go wrong, and what did
 you choose not to do and why. Move anything they turn up into Risks or the
-Order of work. Iterate with the engineer until they approve.
+Order of work. Iterate with the engineer until they approve. On a
+higher-risk change that is not the final approval: the approver on the
+`Risk:` line still has to accept the plan before any code is written.
 
 ## Step 7 - Write it
 
 ```markdown
 # Plan: <change> (from intent.md and spec.md)
+Risk: <routine, or higher> - <why>. Approver: <engineer, or tech lead or architect if higher>.
 
 ## Files that change
 <path> (new), <path>, <test path>
@@ -97,8 +107,8 @@ Order of work. Iterate with the engineer until they approve.
 python3 -B <this skill's directory>/scripts/check_chain.py <change folder> --root .
 ```
 
-Run it from the repo root. It fails on a requirement no step or proof
-cites, a citation of a requirement or concern the spec does not define,
+Run it from the repo root. It fails on a requirement that no step cites
+or no proof cites, a plan that lowers the spec's risk, a citation of a requirement or concern the spec does not define,
 and a listed path that does not exist and is not marked `(new)`. Fix every
 FAIL and re-run. Do not present the plan as final with a FAIL in the
 transcript. In plan mode this first runs after the engineer approved: fix
@@ -107,9 +117,11 @@ writing any code.
 
 ## Step 9 - Report
 
-Give the path and one line per step. Next: the engineer approves, the plan
-is committed - commit it yourself only if asked - and implementation
-starts. With a plan this specific the build is often one pass.
+Give the path, the risk, its approver and one line per step. Next: the
+approver approves, the plan is committed - commit it yourself only if asked
+- and implementation starts. If the risk is higher and only the engineer has
+approved, stop here and say whose approval is outstanding, even when plan
+mode has just been accepted. With a plan this specific the build is often one pass.
 
 ## When the build departs from the plan
 
@@ -140,6 +152,7 @@ change for the product owner, not a plan edit.
 
 ```markdown
 # Plan: patrons see their place in the holds queue (from intent.md and spec.md)
+Risk: higher - returns data derived from patron records. Approver: app team technical lead.
 
 ## Files that change
 catalog-api/routes/holds_queue.py (new), catalog-api/tests/test_holds_queue.py (new), app/src/holds/QueueCard.tsx (new), app/src/holds/MyHolds.tsx

@@ -56,6 +56,9 @@ and a test command.
 - [ ] Every path in `plan.md` exists or is marked `(new)`, and the
       checker passes with `--root .`
 - [ ] No skill edits the file above it in the chain
+- [ ] The spec quotes the prompt and gives each policy skill a version
+- [ ] On a higher-risk change, the spec names a technical lead to consult,
+      and write-plan stops after writing `plan.md` until the approver accepts
 
 ## 4. Output quality (evals)
 
@@ -94,6 +97,12 @@ python3 -B plugins/sdlc/tests/run_evals.py --workspace ../sdlc-workspace
   inputs and code checks without starting a session.
 
 ## Results
+
+### sdlc 1.1.0
+
+Checker tests only. The trigger, execution and eval results below are from
+1.0.0; none has been re-run with the 1.1.0 skills, so the two new Execution
+items are unproven.
 
 ### 2026-12-09 - sdlc 1.0.0
 

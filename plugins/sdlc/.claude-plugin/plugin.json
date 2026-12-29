@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sdlc",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agent skills for taking a change from intent.md through spec.md to plan.md, as in Anthropic's AI-native SDLC playbook",
   "author": {
     "name": "Tyler Teschon",

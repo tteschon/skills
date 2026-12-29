@@ -4,10 +4,10 @@
 Usage: check_chain.py <change-dir> [--root <repo-root>]
 
 Reads whichever of intent.md, spec.md and plan.md exist in <change-dir> and
-checks each one's sections and its links to the file above it: every
-requirement the plan should cite, every concern a citation points at, every
-intent constraint and open question the spec should carry. Prints one
-summary line, then PASS or one WARN/FAIL line per problem. Exits 1 on any
+checks each one's sections and its links to the file above it: a step and a
+proof in the plan for every requirement, every concern a citation points at,
+an answer in the spec for every intent constraint and open question, and a
+plan that does not lower the spec's risk. Prints one summary line, then PASS or one WARN/FAIL line per problem. Exits 1 on any
 FAIL, 2 on a usage error. With --root, paths under "Files that change" in
 plan.md must exist there unless marked (new).
 
@@ -41,10 +41,13 @@ SECTIONS = {
 TITLES = {"intent.md": "Intent", "spec.md": "Spec", "plan.md": "Plan"}
 
 REQ_DEF = re.compile(r"^\s*(?:[-*]\s+)?R(\d+)\.\s*(.*)$")
-REQ_REF = re.compile(r"\bR(\d+)\b")
+REQ_REF = re.compile(r"\bR(\d+)(?:\s*[-\u2013]\s*R(\d+))?\b")
 CONCERN_REF = re.compile(r"\bconcerns?\s+(\d+(?:\s*(?:,|and|&)\s*\d+)*)", re.I)
 ITEM_START = re.compile(r"^\s*(?:[-*]|\d+\.)\s+")
 QUESTION_ID = re.compile(r"^Q(\d+)\.\s*")
+QUESTION_LINE = re.compile(r"^[\s\-*|\d.]*Q(\d+)\b[.:*]*(.*)$")
+RISK = re.compile(r"\bRisk:\s*(routine|higher)\b", re.I)
+MANUAL = re.compile(r"\b(?:manually|by hand)\b", re.I)
 NONE_TEXT = {"none", "none.", "n/a", "-"}
 
 
@@ -119,6 +122,59 @@ def concern_refs(text):
     return refs
 
 
+def req_refs(text):
+    """Requirement numbers cited, with R1-R3 read as R1, R2 and R3."""
+    refs = set()
+    for m in REQ_REF.finditer(text):
+        first = int(m.group(1))
+        refs.update(range(first, int(m.group(2) or first) + 1))
+    return refs
+
+
+def risk(header):
+    m = RISK.search(" ".join(header))
+    return m.group(1).lower() if m else None
+
+
+def check_constraint_rows(body, rep):
+    """Every table row under the header must say what meets its constraint."""
+    rows = [ln.strip() for ln in body.splitlines() if ln.strip().startswith("|")]
+    for row in rows[2:]:
+        inner = row[1:-1] if row.endswith("|") and len(row) > 1 else row[1:]
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", inner)]
+        met = " ".join(c for c in cells[1:] if c)
+        if not norm(met).strip("-"):
+            rep.fail(f"spec.md: nothing meets the constraint {cells[0]!r} - "
+                     "cite a requirement or design element, or 'Not met - see concern N'")
+        elif norm(met).startswith("not met") and not concern_refs(met):
+            rep.fail(f"spec.md: constraint {cells[0]!r} is not met and cites no concern")
+
+
+def check_answers(body, questions, rep):
+    """A numbered question must be followed by an answer, not just repeated."""
+    blocks, current = {}, None
+    for ln in body.splitlines():
+        m = QUESTION_LINE.match(ln)
+        if m:
+            current = int(m.group(1))
+            blocks[current] = m.group(2)
+        elif current is not None:
+            blocks[current] += " " + ln.strip()
+    for q in questions:
+        qid = QUESTION_ID.match(q)
+        if not qid or int(qid.group(1)) not in blocks:
+            continue
+        block = blocks[int(qid.group(1))].strip()
+        asked, text = norm(q[qid.end():]), norm(block)
+        if asked and asked in text:
+            empty = not text.replace(asked, "", 1).strip(" -.?!:;,")
+        else:  # paraphrased: a lone question is still not an answer
+            empty = not text or re.fullmatch(r"[^.?!]*\?[\s*_|]*", block) is not None
+        if empty:
+            rep.fail(f"spec.md: Q{qid.group(1)} has no answer - answer it, or "
+                     "'Not answered. Carried forward as concern N.'")
+
+
 def check_shape(name, text, rep):
     title, header, sections = parse(text)
     want = TITLES[name]
@@ -146,8 +202,22 @@ def check_intent(text, rep):
 
 def check_spec(text, intent, rep):
     header, sections = check_shape("spec.md", text, rep)
-    if "Skills applied:" not in " ".join(header):
+    joined = " ".join(header)
+    applied = re.search(r"Skills applied:\s*(.*?)\s*(?=Risk:|$)", joined)
+    if not applied:
         rep.warn("spec.md: no 'Skills applied:' line - write 'none' if none")
+    elif not norm(applied.group(1)).startswith("none"):
+        for entry in applied.group(1).rstrip(". ").split(","):
+            if len(entry.split()) < 2 and "@" not in entry:
+                rep.warn(f"spec.md: skill {entry.strip()!r} has no version - "
+                         "add it, or '(unversioned)'")
+    if not sections.get("prompt"):
+        rep.warn("spec.md: no '## Prompt' section recording the request that produced it")
+    level = risk(header)
+    if level is None:
+        rep.warn("spec.md: no 'Risk: routine' or 'Risk: higher' line")
+    elif level == "higher" and "Consult:" not in joined:
+        rep.warn("spec.md: higher risk but names no 'Consult:' technical lead")
 
     reqs, removed = {}, set()
     for ln in sections.get("requirements", "").splitlines():
@@ -170,8 +240,12 @@ def check_spec(text, intent, rep):
     for n, body in sorted(concerns.items()):
         if "owner:" not in body.lower():
             rep.warn(f"spec.md: concern {n} names no 'Owner:'")
-    for n in sorted(concern_refs(text) - set(concerns)):
+    # The prompt is quoted verbatim, so nothing in it is a citation.
+    own_text = "\n".join([joined] + [b for s, b in sections.items() if s != "prompt"])
+    for n in sorted(concern_refs(own_text) - set(concerns)):
         rep.fail(f"spec.md: cites concern {n}, which 'Areas of concern' does not define")
+
+    check_constraint_rows(sections.get("how each constraint in the intent is met", ""), rep)
 
     if intent is not None:
         table = norm(sections.get("how each constraint in the intent is met", ""))
@@ -187,17 +261,32 @@ def check_spec(text, intent, rep):
                 found = norm(q) in norm(carried)
             if not found:
                 rep.warn(f"spec.md: intent open question not carried: {q!r}")
-    return {"reqs": reqs, "removed": removed, "concerns": set(concerns)}
+        check_answers(carried, intent["questions"], rep)
+    return {"reqs": reqs, "removed": removed, "concerns": set(concerns), "risk": level}
 
 
 def check_plan(text, spec, root, rep):
-    _, sections = check_shape("plan.md", text, rep)
-    cited = {int(n) for n in REQ_REF.findall(text)}
+    header, sections = check_shape("plan.md", text, rep)
+    proof = sections.get("proof", "")
+    if MANUAL.search(proof):
+        rep.warn("plan.md: 'Proof' relies on a manual check - name a test, a command "
+                 "and its expected outcome, or a screenshot compared with a mock")
+    level = risk(header)
+    if level is None:
+        rep.warn("plan.md: no 'Risk: routine' or 'Risk: higher' line")
+    elif level == "higher" and "Approver:" not in " ".join(header):
+        rep.warn("plan.md: higher risk but names no 'Approver:' tech lead or architect")
     if spec is not None:
-        for n in sorted(cited - set(spec["reqs"])):
+        for n in sorted(req_refs(text) - set(spec["reqs"])):
             rep.fail(f"plan.md: cites R{n}, which spec.md does not define")
-        for n in sorted(set(spec["reqs"]) - spec["removed"] - cited):
-            rep.fail(f"plan.md: R{n} is never cited - no step or proof covers it")
+        live = set(spec["reqs"]) - spec["removed"]
+        for n in sorted(live - req_refs(sections.get("order of work", ""))):
+            rep.fail(f"plan.md: no step under 'Order of work' cites R{n}")
+        for n in sorted(live - req_refs(proof)):
+            rep.fail(f"plan.md: nothing under 'Proof' cites R{n}")
+        if spec["risk"] == "higher" and level == "routine":
+            rep.fail("plan.md: says routine, but spec.md says higher risk - a plan may "
+                     "raise the risk, never lower it")
         for n in sorted(concern_refs(text) - spec["concerns"]):
             rep.fail(f"plan.md: cites concern {n}, which spec.md does not define")
     if root is not None:

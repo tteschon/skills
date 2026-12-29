@@ -1,6 +1,7 @@
 # Spec: customers see where their order is
 From: intent.md (Sam Lee, support). Status: accepted.
 Skills applied: none.
+Risk: higher - returns customer order data. Consult: shop backend technical lead.
 
 ## Requirements
 - R1. A signed-in customer can request the status of any order placed with their email address and sees one of the shop's existing statuses.
@@ -25,3 +26,6 @@ Skills applied: none.
 ## Areas of concern
 1. Guest orders are left out of R1 until the question is answered. Owner: support.
 2. `notify.send_email` raises NotImplementedError until the mail provider is configured, so R3 cannot be seen working outside tests. Owner: platform team.
+
+## Prompt
+> intent/order-tracking/intent.md was accepted. Write the spec.
